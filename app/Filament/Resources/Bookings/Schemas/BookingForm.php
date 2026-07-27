@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Filament\Resources\Bookings\Schemas;
+
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Schema;
+
+class BookingForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+
+                Select::make('package_id')
+                    ->relationship('package', 'title')
+                    ->disabled(),
+
+                TextInput::make('customer_name')
+                    ->disabled(),
+
+                TextInput::make('phone_number')
+                    ->tel()
+                    ->disabled(),
+
+                Select::make('status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'contacted' => 'Contacted',
+                        'confirmed' => 'Confirmed',
+                        'cancelled' => 'Cancelled',
+                    ])
+                    ->required(),
+
+                Textarea::make('admin_notes')
+                    ->label('Admin Notes')
+                    ->columnSpanFull(),
+
+            ]);
+    }
+}

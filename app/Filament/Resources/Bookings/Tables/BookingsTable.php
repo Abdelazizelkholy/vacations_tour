@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Filament\Resources\Bookings\Tables;
+
+use Filament\Actions\EditAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+
+class BookingsTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+
+                TextColumn::make('package.title'),
+
+                TextColumn::make('customer_name')
+                    ->searchable(),
+
+                TextColumn::make('phone_number'),
+
+                TextColumn::make('status')
+                    ->badge(),
+
+                TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable(),
+
+            ])
+            ->defaultSort('created_at', 'desc')
+            ->filters([
+                SelectFilter::make('status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'contacted' => 'Contacted',
+                        'confirmed' => 'Confirmed',
+                        'cancelled' => 'Cancelled',
+                    ]),
+            ])
+            ->recordActions([
+                EditAction::make(),
+            ]);
+    }
+}

@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Filament\Resources\Packages\Schemas;
+
+use App\Models\Package;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
+
+class PackageForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+
+                Select::make('category_id')
+                    ->label('Category')
+                    ->relationship(
+                        name: 'category',
+                        titleAttribute: 'name'
+                    )
+                    ->searchable()
+                    ->preload()
+                    ->required(),
+
+                TextInput::make('title')
+                    ->required()
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(fn (string $state, callable $set) => $set('slug', Str::slug($state))),
+
+                TextInput::make('slug')
+                    ->required()
+                    ->unique(ignoreRecord: true),
+
+                TextInput::make('destination')
+                    ->required(),
+
+                FileUpload::make('image_path')
+                    ->label('Main Image')
+                    ->image()
+                    ->required(),
+
+                FileUpload::make('gallery')
+                    ->label('Gallery Images')
+                    ->image()
+                    ->multiple()
+                    ->reorderable()
+                    ->columnSpanFull(),
+
+                TextInput::make('price')
+                    ->numeric()
+                    ->required(),
+
+                Select::make('price_type')
+                    ->options([
+                        'per_person' => 'Per Person',
+                        'per_night' => 'Per Night',
+                    ])
+                    ->required(),
+
+                TextInput::make('duration_text'),
+
+                Repeater::make('schedules')
+                    ->label('Recurring Trip Dates')
+                    ->schema([
+                        Select::make('day')
+                            ->label('Recurring Day')
+                            ->options(Package::DAY_LABELS)
+                            ->required(),
+
+                        TextInput::make('duration_text')
+                            ->label('Duration for this date')
+                            ->placeholder('e.g. 4 Days / 3 Nights')
+                            ->required(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->addActionLabel('Add recurring date'),
+
+                Textarea::make('description')
+                    ->required()
+                    ->columnSpanFull(),
+
+                Textarea::make('accommodation_details')
+                    ->label('Accommodation')
+                    ->columnSpanFull(),
+
+                Toggle::make('is_featured')
+                    ->label('Show in Featured Packages on the homepage')
+                    ->default(true),
+
+            ]);
+    }
+}
