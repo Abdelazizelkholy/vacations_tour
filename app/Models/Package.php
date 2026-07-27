@@ -27,6 +27,12 @@ class Package extends Model
         'description',
         'accommodation_details',
         'is_featured',
+        'stars',
+        'has_aqua_park',
+        'is_all_inclusive',
+        'is_beachfront',
+        'is_kids_friendly',
+        'is_day_use',
     ];
 
     protected $casts = [
@@ -34,6 +40,12 @@ class Package extends Model
         'is_featured' => 'boolean',
         'gallery' => 'array',
         'schedules' => 'array',
+        'stars' => 'integer',
+        'has_aqua_park' => 'boolean',
+        'is_all_inclusive' => 'boolean',
+        'is_beachfront' => 'boolean',
+        'is_kids_friendly' => 'boolean',
+        'is_day_use' => 'boolean',
     ];
 
     /**
@@ -80,6 +92,14 @@ class Package extends Model
     public function scopeFeatured($query)
     {
         return $query->where('is_featured', true);
+    }
+
+    /**
+     * Scope for hotels that offer a day-use option.
+     */
+    public function scopeDayUse($query)
+    {
+        return $query->where('is_day_use', true);
     }
 
     /**

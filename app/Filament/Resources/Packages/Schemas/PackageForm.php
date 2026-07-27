@@ -41,6 +41,16 @@ class PackageForm
                 TextInput::make('destination')
                     ->required(),
 
+                Select::make('stars')
+                    ->label('Hotel Stars')
+                    ->options([
+                        1 => '1 ⭐',
+                        2 => '2 ⭐⭐',
+                        3 => '3 ⭐⭐⭐',
+                        4 => '4 ⭐⭐⭐⭐',
+                        5 => '5 ⭐⭐⭐⭐⭐',
+                    ]),
+
                 FileUpload::make('image_path')
                     ->label('Main Image')
                     ->image()
@@ -94,6 +104,21 @@ class PackageForm
                 Toggle::make('is_featured')
                     ->label('Show in Featured Packages on the homepage')
                     ->default(true),
+
+                Toggle::make('has_aqua_park')
+                    ->label('Aqua Park'),
+
+                Toggle::make('is_all_inclusive')
+                    ->label('All Inclusive'),
+
+                Toggle::make('is_beachfront')
+                    ->label('Beachfront (First Row)'),
+
+                Toggle::make('is_kids_friendly')
+                    ->label('Kids Friendly'),
+
+                Toggle::make('is_day_use')
+                    ->label('Day Use Available'),
 
             ]);
     }

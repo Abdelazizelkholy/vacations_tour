@@ -10,10 +10,10 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['name' => 'Dahab', 'slug' => 'dahab', 'description' => 'Relaxed beach town on the Red Sea coast.'],
-            ['name' => 'Ain Sokhna', 'slug' => 'ain-sokhna', 'description' => 'Closest beach getaway from Cairo.'],
-            ['name' => 'Sharm El Sheikh', 'slug' => 'sharm', 'description' => 'Diving and resorts on the Sinai coast.'],
-            ['name' => 'Siwa', 'slug' => 'siwa', 'description' => 'Desert oasis with natural springs.'],
+            ['name' => 'دهب', 'slug' => 'dahab', 'description' => 'مدينة ساحلية هادئة على البحر الأحمر.'],
+            ['name' => 'العين السخنة', 'slug' => 'ain-sokhna', 'description' => 'أقرب وجهة شاطئية للقاهرة.'],
+            ['name' => 'شرم الشيخ', 'slug' => 'sharm', 'description' => 'الغوص والمنتجعات على ساحل سيناء.'],
+            ['name' => 'سيوة', 'slug' => 'siwa', 'description' => 'واحة صحراوية بها عيون مياه طبيعية.'],
         ];
 
         foreach ($categories as $category) {

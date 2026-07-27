@@ -32,6 +32,9 @@ class PackagesTable
 
                 TextColumn::make('destination'),
 
+                TextColumn::make('stars')
+                    ->formatStateUsing(fn (?int $state) => $state ? str_repeat('⭐', $state) : '—'),
+
                 TextColumn::make('price')
                     ->money('EGP')
                     ->sortable(),
@@ -42,6 +45,10 @@ class PackagesTable
                 IconColumn::make('is_featured')
                     ->boolean(),
 
+                IconColumn::make('is_day_use')
+                    ->label('Day Use')
+                    ->boolean(),
+
             ])
             ->filters([
                 SelectFilter::make('category_id')
@@ -49,6 +56,7 @@ class PackagesTable
                     ->relationship('category', 'name'),
 
                 TernaryFilter::make('is_featured'),
+                TernaryFilter::make('is_day_use'),
             ])
             ->recordActions([
                 EditAction::make(),

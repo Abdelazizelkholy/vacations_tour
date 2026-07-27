@@ -5,14 +5,20 @@
     $imageUrl = $hasImage ? Storage::url($package->image_path) : Storage::url('packages/sea-2.jpg');
 @endphp
 
-<div class="bg-white rounded-2xl overflow-hidden shadow hover:shadow-xl transition">
+<div class="bg-white rounded-2xl overflow-hidden shadow hover:shadow-xl transition h-full flex flex-col">
     <a href="{{ route('packages.show', $package) }}" class="block">
         <div class="relative">
-            <img src="{{ $imageUrl }}" alt="{{ $package->title }}" class="h-56 w-full object-cover">
+            <img src="{{ $imageUrl }}" alt="{{ $package->title }}" class="h-48 w-full object-cover">
 
             @if($package->duration_text)
-                <span class="absolute top-4 right-4 bg-[#283575] text-white text-xs px-3 py-1 rounded-full">
+                <span class="absolute top-3 right-3 bg-[#283575] text-white text-xs px-3 py-1 rounded-full">
                     {{ $package->duration_text }}
+                </span>
+            @endif
+
+            @if($package->is_day_use)
+                <span class="absolute top-3 left-3 bg-emerald-600 text-white text-xs px-3 py-1 rounded-full">
+                    Day Use
                 </span>
             @endif
 
@@ -25,24 +31,36 @@
             @endunless
         </div>
 
-        <div class="p-6">
+        <div class="p-5">
             <small class="text-gray-400">{{ $package->destination }}</small>
-            <h3 class="font-bold text-2xl mt-2">{{ $package->title }}</h3>
-            <p class="text-gray-500 mt-3">{{ Str::limit($package->description, 100) }}</p>
+            <h3 class="font-bold text-xl mt-1">{{ $package->title }}</h3>
+
+            @if($package->stars)
+                <div class="text-amber-400 text-sm mt-1" aria-label="{{ $package->stars }} stars">
+                    {{ str_repeat('⭐', $package->stars) }}
+                </div>
+            @endif
         </div>
     </a>
 
-    <div class="border-t p-6 flex justify-between items-center">
+    <div class="border-t p-5 mt-auto flex flex-col gap-3">
         <div>
-            <div class="text-3xl font-black text-[#283575]">{{ number_format($package->price) }} EGP</div>
-            <div class="text-xs text-gray-500">
-                {{ $package->price_type === 'per_person' ? 'للفرد' : 'لليلة' }}
+            <div class="text-xs text-gray-400">يبدأ من</div>
+            <div class="text-2xl font-black text-[#283575]">
+                {{ number_format($package->price) }} EGP
+                <span class="text-xs font-normal text-gray-500">/ {{ $package->price_type === 'per_person' ? 'للفرد' : 'لليلة' }}</span>
             </div>
         </div>
 
-        <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes($package->title) }}')"
-                class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-bold transition">
-            احجز الآن
-        </button>
+        <div class="flex gap-2">
+            <a href="{{ route('packages.show', $package) }}"
+               class="flex-1 text-center border border-[#283575] text-[#283575] px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-[#283575]/5 transition">
+                عرض التفاصيل
+            </a>
+            <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes($package->title) }}')"
+                    class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2.5 rounded-xl font-bold text-sm transition">
+                احجز
+            </button>
+        </div>
     </div>
 </div>

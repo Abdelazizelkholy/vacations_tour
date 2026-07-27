@@ -16,13 +16,21 @@
 
                 <p id="noPackagesMessage" class="hidden text-center text-gray-500">لا توجد باقات تطابق البحث الحالي.</p>
 
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($packages as $package)
                         <div class="package-item"
                              data-category="{{ $package->category->slug }}"
                              data-featured="{{ $package->is_featured ? '1' : '0' }}"
                              data-price="{{ $package->price }}"
-                             data-destination="{{ Str::lower($package->destination) }}">
+                             data-destination="{{ Str::lower($package->destination) }}"
+                             data-title="{{ Str::lower($package->title) }}"
+                             data-stars="{{ $package->stars ?? 0 }}"
+                             data-aqua-park="{{ $package->has_aqua_park ? '1' : '0' }}"
+                             data-all-inclusive="{{ $package->is_all_inclusive ? '1' : '0' }}"
+                             data-beachfront="{{ $package->is_beachfront ? '1' : '0' }}"
+                             data-kids-friendly="{{ $package->is_kids_friendly ? '1' : '0' }}"
+                             data-day-use="{{ $package->is_day_use ? '1' : '0' }}"
+                             data-schedule-dates="{{ collect($package->upcomingSchedules())->flatMap(fn ($s) => $s['dates'])->map(fn ($d) => $d->toDateString())->implode(',') }}">
                             <x-package-card :package="$package" />
                         </div>
                     @endforeach
@@ -96,9 +104,9 @@
         let currentPage = 1;
 
         function updateActiveCategoryUI() {
-            document.getElementById('packagesHeading').textContent = selectedCategory
-                ? `${categoryNames[selectedCategory] ?? ''} - الباقات`
-                : 'باقات مميزة';
+            document.getElementById('packagesHeading').textContent = selectedCategory === '__day_use__'
+                ? 'Day Use - الباقات'
+                : (selectedCategory ? `${categoryNames[selectedCategory] ?? ''} - الباقات` : 'باقات مميزة');
 
             document.querySelectorAll('[data-category-card]').forEach((card) => {
                 const isActive = card.dataset.categoryCard === selectedCategory;
@@ -109,17 +117,42 @@
             });
         }
 
+        function syncHeroDates() {
+            document.getElementById('dateFrom').value = document.getElementById('heroDateFrom').value;
+            document.getElementById('dateTo').value = document.getElementById('heroDateTo').value;
+            applyFilters();
+        }
+
         function getFilteredItems() {
             const priceRange = document.getElementById('priceFilter').value;
-            const destinationQuery = document.getElementById('destinationFilter').value.trim().toLowerCase();
-            const anyFilterActive = selectedCategory !== '' || priceRange !== '' || destinationQuery !== '';
+            const minStars = parseInt(document.getElementById('starsFilter').value || '0', 10);
+            const searchQuery = document.getElementById('heroSearch').value.trim().toLowerCase();
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            const amenities = {
+                aquaPark: document.getElementById('amenity-aqua_park').checked,
+                allInclusive: document.getElementById('amenity-all_inclusive').checked,
+                beachfront: document.getElementById('amenity-beachfront').checked,
+                kidsFriendly: document.getElementById('amenity-kids_friendly').checked,
+            };
+
+            const anyFilterActive = selectedCategory !== ''
+                || priceRange !== ''
+                || minStars > 0
+                || searchQuery !== ''
+                || dateFrom !== ''
+                || dateTo !== ''
+                || Object.values(amenities).some(Boolean);
 
             return Array.from(document.querySelectorAll('.package-item')).filter((item) => {
                 if (!anyFilterActive) {
                     return item.dataset.featured === '1';
                 }
 
-                const matchesCategory = selectedCategory === '' || item.dataset.category === selectedCategory;
+                const matchesCategory = selectedCategory === '__day_use__'
+                    ? item.dataset.dayUse === '1'
+                    : (selectedCategory === '' || item.dataset.category === selectedCategory);
 
                 const price = parseFloat(item.dataset.price);
                 let matchesPrice = true;
@@ -127,9 +160,29 @@
                 else if (priceRange === '3000-6000') matchesPrice = price >= 3000 && price <= 6000;
                 else if (priceRange === 'over-6000') matchesPrice = price > 6000;
 
-                const matchesDestination = destinationQuery === '' || item.dataset.destination.includes(destinationQuery);
+                const matchesStars = minStars === 0 || parseInt(item.dataset.stars || '0', 10) >= minStars;
 
-                return matchesCategory && matchesPrice && matchesDestination;
+                const matchesSearch = searchQuery === ''
+                    || item.dataset.destination.includes(searchQuery)
+                    || item.dataset.title.includes(searchQuery);
+
+                const matchesAmenities =
+                    (!amenities.aquaPark || item.dataset.aquaPark === '1')
+                    && (!amenities.allInclusive || item.dataset.allInclusive === '1')
+                    && (!amenities.beachfront || item.dataset.beachfront === '1')
+                    && (!amenities.kidsFriendly || item.dataset.kidsFriendly === '1');
+
+                let matchesDate = true;
+                if (dateFrom !== '' || dateTo !== '') {
+                    const scheduleDates = item.dataset.scheduleDates ? item.dataset.scheduleDates.split(',') : [];
+                    matchesDate = scheduleDates.some((date) => {
+                        if (dateFrom !== '' && date < dateFrom) return false;
+                        if (dateTo !== '' && date > dateTo) return false;
+                        return true;
+                    });
+                }
+
+                return matchesCategory && matchesPrice && matchesStars && matchesSearch && matchesAmenities && matchesDate;
             });
         }
 
