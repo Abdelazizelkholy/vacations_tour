@@ -102,6 +102,26 @@
             </div>
         @endif
 
+        @if(!empty($package->room_types))
+            <div class="mb-10">
+                <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
+                    <x-heroicon-o-home class="w-5 h-5 text-[#0e7490]" /> أنواع الغرف
+                </h2>
+                <div class="bg-gray-50 rounded-xl p-6 space-y-2">
+                    @foreach($package->room_types as $roomType)
+                        <p class="text-gray-700">
+                            - {{ $roomType['name'] }}
+                            @if(($roomType['extra_price'] ?? 0) > 0)
+                                يتم اضافة {{ number_format($roomType['extra_price']) }} جنيه للفرد في الليلة
+                            @else
+                                (متضمن في السعر الأساسي)
+                            @endif
+                        </p>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         @if($package->accommodation_details)
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
@@ -118,7 +138,7 @@
                 <div class="text-3xl font-black text-[#283575]">{{ number_format($package->price) }} EGP</div>
                 <div class="text-xs text-gray-500">{{ $package->price_type === 'per_person' ? 'للفرد' : 'لليلة' }}</div>
             </div>
-            <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes($package->title) }}')"
+            <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes($package->title) }}', {{ Illuminate\Support\Js::from($package->room_types ?? []) }})"
                     class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold transition">
                 احجز الآن
             </button>

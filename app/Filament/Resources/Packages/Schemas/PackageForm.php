@@ -93,6 +93,24 @@ class PackageForm
                     ->columnSpanFull()
                     ->addActionLabel('Add recurring date'),
 
+                Repeater::make('room_types')
+                    ->label('Room Types')
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Room Type Name')
+                            ->placeholder('e.g. Standard Room - Pool View')
+                            ->required(),
+
+                        TextInput::make('extra_price')
+                            ->label('Extra Price per Person / Night (EGP)')
+                            ->numeric()
+                            ->default(0)
+                            ->helperText('Leave as 0 if included in the base price'),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->addActionLabel('Add room type'),
+
                 Textarea::make('description')
                     ->required()
                     ->columnSpanFull(),

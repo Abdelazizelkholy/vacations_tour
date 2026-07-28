@@ -21,6 +21,12 @@ class PackageSeeder extends Seeder
             ['category' => 'siwa', 'slug' => 'great-sand-sea-safari', 'title' => 'رحلة سفاري بحر الرمال العظيم', 'destination' => 'واحة سيوة، مطروح', 'price' => 1800, 'price_type' => 'per_person', 'duration_text' => 'رحلة يومية', 'is_featured' => false, 'stars' => 2, 'has_aqua_park' => false, 'is_all_inclusive' => false, 'is_beachfront' => false, 'is_kids_friendly' => false, 'is_day_use' => true],
         ];
 
+        $roomTypes = [
+            ['name' => 'غرفة ستاندرد مطلة على حمام السباحة', 'extra_price' => 150],
+            ['name' => 'غرفة سوبريور مطلة على الحديقة', 'extra_price' => 250],
+            ['name' => 'غرفة سوبريور مطلة على حمام السباحة', 'extra_price' => 350],
+        ];
+
         foreach ($packages as $package) {
             $category = Category::where('slug', $package['category'])->first();
 
@@ -39,6 +45,7 @@ class PackageSeeder extends Seeder
                         ['day' => 'thursday', 'duration_text' => $package['duration_text']],
                         ['day' => 'sunday', 'duration_text' => $package['duration_text']],
                     ],
+                    'room_types' => $package['is_day_use'] ? null : $roomTypes,
                     'description' => 'استمتع برحلة لا تُنسى إلى '.$package['destination'].' مع إقامة مريحة وتجارب مصحوبة بمرشدين.',
                     'accommodation_details' => 'إقامة مريحة على الشاطئ مع تكييف هواء وإفطار يومي وسهولة الوصول لأهم معالم '.$package['destination'].'.',
                     'is_featured' => $package['is_featured'],

@@ -25,6 +25,22 @@ class BookingForm
                     ->tel()
                     ->disabled(),
 
+                TextInput::make('room_type')
+                    ->label('Requested Room Type')
+                    ->disabled(),
+
+                TextInput::make('rooms_count')
+                    ->label('Rooms')
+                    ->disabled(),
+
+                TextInput::make('adults_count')
+                    ->label('Adults')
+                    ->disabled(),
+
+                TextInput::make('children_count')
+                    ->label('Children')
+                    ->disabled(),
+
                 Select::make('status')
                     ->options([
                         'pending' => 'Pending',

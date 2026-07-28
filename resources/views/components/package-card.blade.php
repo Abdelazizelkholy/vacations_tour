@@ -57,7 +57,7 @@
                class="flex-1 text-center border border-[#283575] text-[#283575] px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-[#283575]/5 transition">
                 عرض التفاصيل
             </a>
-            <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes($package->title) }}')"
+            <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes($package->title) }}', {{ Illuminate\Support\Js::from($package->room_types ?? []) }})"
                     class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2.5 rounded-xl font-bold text-sm transition">
                 احجز
             </button>

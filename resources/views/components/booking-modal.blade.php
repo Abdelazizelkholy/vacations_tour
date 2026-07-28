@@ -14,6 +14,11 @@
                 <input id="modal_package_title" class="w-full border rounded-lg p-2 bg-gray-100" readonly>
             </div>
 
+            <div id="modal_room_type_wrapper" class="mb-4 hidden">
+                <label class="block mb-2 font-semibold">نوع الغرفة</label>
+                <select id="modal_room_type" class="w-full border rounded-lg p-2"></select>
+            </div>
+
             <div class="mb-4">
                 <label class="block mb-2 font-semibold">الاسم بالكامل</label>
                 <input id="customer_name" name="customer_name" class="w-full border rounded-lg p-2" required>
@@ -36,9 +41,34 @@
 <script>
     const bookingModal = document.getElementById('bookingModal');
 
-    function openBookingModal(id, title) {
+    function openBookingModal(id, title, roomTypes) {
         document.getElementById('modal_package_id').value = id;
         document.getElementById('modal_package_title').value = title;
+
+        const roomTypeWrapper = document.getElementById('modal_room_type_wrapper');
+        const roomTypeSelect = document.getElementById('modal_room_type');
+        roomTypeSelect.innerHTML = '';
+
+        if (Array.isArray(roomTypes) && roomTypes.length > 0) {
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'بدون ترقية غرفة';
+            roomTypeSelect.appendChild(defaultOption);
+
+            roomTypes.forEach((room) => {
+                const option = document.createElement('option');
+                option.value = room.name;
+                option.textContent = room.extra_price > 0
+                    ? `${room.name} (+${room.extra_price} جنيه للفرد/الليلة)`
+                    : room.name;
+                roomTypeSelect.appendChild(option);
+            });
+
+            roomTypeWrapper.classList.remove('hidden');
+        } else {
+            roomTypeWrapper.classList.add('hidden');
+        }
+
         bookingModal.showModal();
     }
 
@@ -59,6 +89,8 @@
         const submitBtn = document.getElementById('submitBtn');
         submitBtn.disabled = true;
 
+        const guests = (typeof guestsSelection !== 'undefined' && guestsSelection) ? guestsSelection : null;
+
         try {
             const response = await fetch("{{ route('bookings.store') }}", {
                 method: 'POST',
@@ -71,6 +103,10 @@
                     package_id: document.getElementById('modal_package_id').value,
                     customer_name: document.getElementById('customer_name').value,
                     phone_number: document.getElementById('phone_number').value,
+                    room_type: document.getElementById('modal_room_type').value || null,
+                    rooms_count: guests ? guests.rooms : null,
+                    adults_count: guests ? guests.adults : null,
+                    children_count: guests ? guests.children : null,
                 }),
             });
 

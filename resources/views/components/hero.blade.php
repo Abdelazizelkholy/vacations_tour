@@ -43,6 +43,39 @@
                 </div>
             </div>
 
+            <div class="hidden md:block w-px bg-gray-200 my-2"></div>
+            <div class="md:hidden h-px bg-gray-200"></div>
+
+            <div class="relative flex-1">
+                <button type="button" id="guestsToggle" onclick="toggleGuestsPopover()"
+                        class="w-full h-full flex items-center gap-2 px-3 py-2 text-right">
+                    <x-heroicon-o-users class="w-5 h-5 text-gray-400 shrink-0" />
+                    <div class="flex-1">
+                        <label class="block text-[10px] text-gray-400">عدد المسافرين</label>
+                        <span id="guestsSummary" class="text-sm text-gray-800 whitespace-nowrap">بالغين: 2, طفل: 0</span>
+                    </div>
+                </button>
+
+                <div id="guestsPopover" class="hidden absolute z-20 top-full mt-2 right-0 bg-white rounded-xl shadow-xl border border-gray-100 p-4 w-80 text-right text-gray-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <select id="roomsCount" onchange="renderRoomRows()" class="border border-gray-300 rounded-lg px-2 py-1 text-sm text-gray-800">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                        <label class="text-sm font-semibold text-gray-800">الغرف:</label>
+                    </div>
+
+                    <div id="roomRows" class="space-y-3 max-h-56 overflow-y-auto"></div>
+
+                    <button type="button" onclick="confirmGuests()"
+                            class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-bold text-sm">
+                        اضغط موافق
+                    </button>
+                </div>
+            </div>
+
             <button type="button" onclick="document.getElementById('packages').scrollIntoView({ behavior: 'smooth' })"
                     class="bg-[#283575] text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-900 transition flex items-center justify-center gap-2">
                 <x-heroicon-o-magnifying-glass class="w-5 h-5" />
@@ -57,3 +90,61 @@
         Photo: Vyacheslav Argenberg (CC BY 4.0)
     </a>
 </section>
+
+<script>
+    let guestsSelection = { rooms: 1, adults: 2, children: 0 };
+
+    function renderRoomRows() {
+        const roomsCount = parseInt(document.getElementById('roomsCount').value, 10);
+        const container = document.getElementById('roomRows');
+        container.innerHTML = '';
+
+        for (let i = 1; i <= roomsCount; i++) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 text-sm text-gray-800 border-b border-gray-100 pb-2 last:border-b-0 last:pb-0';
+            row.innerHTML = `
+                <span class="text-gray-500 shrink-0">غرفة ${i}:</span>
+                <span class="flex items-center gap-1 text-gray-800">
+                    بالغين:
+                    <select class="room-adults border border-gray-300 rounded-lg px-1 py-1 text-sm text-gray-800 bg-white">
+                        ${[1, 2, 3, 4].map((n) => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n}</option>`).join('')}
+                    </select>
+                </span>
+                <span class="flex items-center gap-1 text-gray-800">
+                    طفل:
+                    <select class="room-children border border-gray-300 rounded-lg px-1 py-1 text-sm text-gray-800 bg-white">
+                        ${[0, 1, 2, 3].map((n) => `<option value="${n}">${n}</option>`).join('')}
+                    </select>
+                </span>
+            `;
+            container.appendChild(row);
+        }
+    }
+
+    function toggleGuestsPopover() {
+        document.getElementById('guestsPopover').classList.toggle('hidden');
+    }
+
+    function confirmGuests() {
+        const roomsCount = parseInt(document.getElementById('roomsCount').value, 10);
+        let totalAdults = 0;
+        let totalChildren = 0;
+
+        document.querySelectorAll('.room-adults').forEach((el) => totalAdults += parseInt(el.value, 10));
+        document.querySelectorAll('.room-children').forEach((el) => totalChildren += parseInt(el.value, 10));
+
+        guestsSelection = { rooms: roomsCount, adults: totalAdults, children: totalChildren };
+        document.getElementById('guestsSummary').textContent = `بالغين: ${totalAdults}, طفل: ${totalChildren}`;
+        document.getElementById('guestsPopover').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (event) => {
+        const popover = document.getElementById('guestsPopover');
+        const toggle = document.getElementById('guestsToggle');
+        if (!popover.contains(event.target) && !toggle.contains(event.target)) {
+            popover.classList.add('hidden');
+        }
+    });
+
+    renderRoomRows();
+</script>

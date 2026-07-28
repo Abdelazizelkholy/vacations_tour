@@ -15,6 +15,10 @@ class Booking extends Model
         'package_id',
         'customer_name',
         'phone_number',
+        'room_type',
+        'rooms_count',
+        'adults_count',
+        'children_count',
         'status',
         'admin_notes',
     ];

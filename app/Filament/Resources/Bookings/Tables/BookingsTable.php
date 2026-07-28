@@ -21,6 +21,10 @@ class BookingsTable
 
                 TextColumn::make('phone_number'),
 
+                TextColumn::make('room_type')
+                    ->label('Room Type')
+                    ->placeholder('—'),
+
                 TextColumn::make('status')
                     ->badge(),
 
