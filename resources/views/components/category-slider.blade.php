@@ -1,20 +1,6 @@
 @props(['categories', 'featuredCategory' => null, 'dayUseCategory' => null])
 
 <div class="flex flex-nowrap gap-3 sm:gap-4 overflow-x-auto pb-2 -mx-1 px-1 snap-x snap-proximity" style="-webkit-overflow-scrolling: touch;">
-    <button type="button"
-            data-category-card=""
-            onclick="selectCategory('')"
-            class="category-tile shrink-0 w-20 sm:w-28 text-center p-1 rounded-2xl transition snap-start">
-        <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#F3EAD8]">
-            @if($featuredCategory && $featuredCategory->image && Storage::disk('public')->exists($featuredCategory->image))
-                <img src="{{ Storage::url($featuredCategory->image) }}" alt="{{ __('باقات مميزة') }}" class="block w-full h-full object-cover">
-            @else
-                <img src="{{ Storage::url('packages/sea.jpg') }}" alt="{{ __('باقات مميزة') }}" class="block w-full h-full object-cover">
-            @endif
-        </div>
-        <span class="block mt-2 text-xs sm:text-sm font-semibold">{{ $featuredCategory ? t($featuredCategory->name) : __('باقات مميزة') }}</span>
-    </button>
-
     @foreach($categories as $category)
         <button type="button"
                 data-category-card="{{ $category->slug }}"
