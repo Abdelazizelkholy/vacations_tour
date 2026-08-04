@@ -45,7 +45,7 @@
 
             @if($package->rating)
                 <div class="flex items-center gap-1 text-sm mt-1">
-                    <span class="text-amber-400">⭐</span>
+                    <x-heroicon-s-star class="w-4 h-4 text-amber-400" />
                     <span class="font-bold text-gray-700">{{ $package->rating }}</span>
                     @if($package->review_count)
                         <span class="text-gray-400">({{ $package->review_count }} {{ __('تقييم') }})</span>

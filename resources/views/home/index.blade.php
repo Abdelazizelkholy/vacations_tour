@@ -59,17 +59,23 @@
 
             <div class="grid md:grid-cols-3 gap-8 text-center">
                 <div>
-                    <span class="text-4xl block mb-4">💰</span>
+                    <span class="w-16 h-16 rounded-full bg-[#F3EAD8] flex items-center justify-center mx-auto mb-4">
+                        <x-heroicon-o-banknotes class="w-8 h-8 text-[#A0522D]" />
+                    </span>
                     <h3 class="font-bold text-xl mb-2">{{ __('أفضل الأسعار') }}</h3>
                     <p class="text-gray-500">{{ __('باقات مضمونة بأفضل قيمة مقابل السعر.') }}</p>
                 </div>
                 <div>
-                    <span class="text-4xl block mb-4">🛎️</span>
+                    <span class="w-16 h-16 rounded-full bg-[#F3EAD8] flex items-center justify-center mx-auto mb-4">
+                        <x-heroicon-o-chat-bubble-left-right class="w-8 h-8 text-[#A0522D]" />
+                    </span>
                     <h3 class="font-bold text-xl mb-2">{{ __('دعم على مدار الساعة') }}</h3>
                     <p class="text-gray-500">{{ __('فريقنا جاهز لمساعدتك قبل وأثناء رحلتك.') }}</p>
                 </div>
                 <div>
-                    <span class="text-4xl block mb-4">✅</span>
+                    <span class="w-16 h-16 rounded-full bg-[#F3EAD8] flex items-center justify-center mx-auto mb-4">
+                        <x-heroicon-o-check-badge class="w-8 h-8 text-[#A0522D]" />
+                    </span>
                     <h3 class="font-bold text-xl mb-2">{{ __('حجز موثوق') }}</h3>
                     <p class="text-gray-500">{{ __('تأكيد سريع ومتابعة شخصية لكل حجز.') }}</p>
                 </div>

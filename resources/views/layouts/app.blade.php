@@ -24,21 +24,26 @@
 </head>
 <body class="bg-[#F3EAD8] text-gray-800 antialiased min-h-screen flex flex-col">
 
-<header class="sticky top-0 z-50 bg-[#FAF6EC]/90 backdrop-blur-md border-b border-[#E4D5B7] shadow-sm">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        <a href="{{ route('home') }}" class="text-2xl font-black text-[#A0522D] tracking-tight">
-            VACATIONS
-            <span class="block text-xs font-normal italic text-[#6B7355]">{{ __('Enjoy the journey') }}</span>
+<header class="sticky top-0 z-50 bg-[#FAF6EC]/90 backdrop-blur-md border-b border-[#E4D5B7]">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center gap-4">
+        <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0">
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-[#A0522D] text-white">
+                <x-heroicon-o-map class="w-5 h-5" />
+            </span>
+            <span class="leading-tight">
+                <span class="block text-xl font-black text-[#A0522D] tracking-tight">VACATIONS</span>
+                <span class="block text-[11px] font-medium italic text-[#6B7355]">{{ __('Enjoy the journey') }}</span>
+            </span>
         </a>
 
-        <nav class="hidden md:flex gap-8 font-semibold text-gray-700">
-            <a href="{{ route('home') }}" class="hover:text-[#A0522D] transition">{{ __('الرئيسية') }}</a>
-            <a href="{{ route('home') }}#packages" class="hover:text-[#A0522D] transition">{{ __('الباقات') }}</a>
-            <a href="{{ route('contact.index') }}" class="hover:text-[#A0522D] transition">{{ __('اتصل بنا') }}</a>
+        <nav class="hidden md:flex items-center gap-1 font-semibold text-gray-600">
+            <a href="{{ route('home') }}" class="relative px-4 py-2 rounded-full hover:text-[#A0522D] hover:bg-[#F3EAD8] transition">{{ __('الرئيسية') }}</a>
+            <a href="{{ route('home') }}#packages" class="relative px-4 py-2 rounded-full hover:text-[#A0522D] hover:bg-[#F3EAD8] transition">{{ __('الباقات') }}</a>
+            <a href="{{ route('contact.index') }}" class="relative px-4 py-2 rounded-full hover:text-[#A0522D] hover:bg-[#F3EAD8] transition">{{ __('اتصل بنا') }}</a>
         </nav>
 
-        <div class="flex items-center gap-3">
-            <div class="flex items-center border border-[#E4D5B7] rounded-full overflow-hidden text-xs font-bold">
+        <div class="hidden md:flex items-center gap-3 shrink-0">
+            <div class="flex items-center border border-[#E4D5B7] rounded-full overflow-hidden text-xs font-bold bg-white">
                 <a href="{{ route('lang.switch', 'ar') }}"
                    class="px-3 py-1.5 transition {{ app()->getLocale() === 'ar' ? 'bg-[#A0522D] text-white' : 'text-gray-500 hover:bg-[#F3EAD8]' }}">
                     عربي
@@ -50,7 +55,40 @@
             </div>
 
             <a href="https://wa.me/201000000000" target="_blank" rel="noopener"
-               class="bg-[#A0522D] text-white px-5 py-2.5 rounded-full font-bold shadow hover:bg-[#7C3F22] transition text-sm">
+               class="flex items-center gap-2 bg-[#A0522D] text-white px-5 py-2.5 rounded-full font-bold shadow hover:bg-[#7C3F22] transition text-sm">
+                <x-heroicon-o-chat-bubble-left-right class="w-4 h-4" />
+                {{ __('تواصل معنا') }}
+            </a>
+        </div>
+
+        <button type="button" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')"
+                class="md:hidden flex items-center justify-center w-10 h-10 rounded-full border border-[#E4D5B7] text-[#A0522D]">
+            <x-heroicon-o-bars-3 class="w-6 h-6" />
+        </button>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden border-t border-[#E4D5B7] bg-[#FAF6EC] px-6 py-4 space-y-3">
+        <nav class="flex flex-col gap-1 font-semibold text-gray-700">
+            <a href="{{ route('home') }}" class="px-3 py-2 rounded-lg hover:bg-[#F3EAD8] hover:text-[#A0522D] transition">{{ __('الرئيسية') }}</a>
+            <a href="{{ route('home') }}#packages" class="px-3 py-2 rounded-lg hover:bg-[#F3EAD8] hover:text-[#A0522D] transition">{{ __('الباقات') }}</a>
+            <a href="{{ route('contact.index') }}" class="px-3 py-2 rounded-lg hover:bg-[#F3EAD8] hover:text-[#A0522D] transition">{{ __('اتصل بنا') }}</a>
+        </nav>
+
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#E4D5B7]">
+            <div class="flex items-center border border-[#E4D5B7] rounded-full overflow-hidden text-xs font-bold bg-white">
+                <a href="{{ route('lang.switch', 'ar') }}"
+                   class="px-3 py-1.5 transition {{ app()->getLocale() === 'ar' ? 'bg-[#A0522D] text-white' : 'text-gray-500' }}">
+                    عربي
+                </a>
+                <a href="{{ route('lang.switch', 'en') }}"
+                   class="px-3 py-1.5 transition {{ app()->getLocale() === 'en' ? 'bg-[#A0522D] text-white' : 'text-gray-500' }}">
+                    EN
+                </a>
+            </div>
+
+            <a href="https://wa.me/201000000000" target="_blank" rel="noopener"
+               class="flex items-center gap-2 bg-[#A0522D] text-white px-4 py-2 rounded-full font-bold shadow text-sm">
+                <x-heroicon-o-chat-bubble-left-right class="w-4 h-4" />
                 {{ __('تواصل معنا') }}
             </a>
         </div>
@@ -65,7 +103,7 @@
     <div class="max-w-7xl mx-auto px-6 text-center text-sm text-gray-300 space-y-2">
         <p>&copy; {{ date('Y') }} Vacations. {{ __('All rights reserved.') }}</p>
         <p class="text-xs text-gray-400">
-            {{ __('Stock photos:') }} Vyacheslav Argenberg, Ahmed Elkastawy, HassanKamel52, Roland Unger —
+            {{ __('Stock photos:') }} Vyacheslav Argenberg, Ahmed Elkastawy, HassanKamel52, Roland Unger, Amada44 —
             {{ __('via') }}
             <a href="https://commons.wikimedia.org" target="_blank" rel="noopener" class="underline hover:text-white">Wikimedia Commons</a>
             (CC BY 4.0 / CC BY-SA 3.0 / CC BY-SA 4.0)
