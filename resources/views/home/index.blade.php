@@ -53,7 +53,7 @@
 
     <x-travel-memories :images="$memoryImages" />
 
-    <x-testimonials />
+    <x-testimonials :testimonials="$testimonials" />
 
     <section class="bg-[#FAF6EC] py-20">
         <div class="max-w-7xl mx-auto px-6">

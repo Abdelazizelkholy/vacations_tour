@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Package;
+use App\Models\Testimonial;
 use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
@@ -33,6 +34,11 @@ class HomeController extends Controller
             $memoryImages = collect(['packages/sea.jpg', 'packages/sea-2.jpg']);
         }
 
-        return view('home.index', compact('categories', 'featuredCategory', 'dayUseCategory', 'packages', 'memoryImages'));
+        $testimonials = Testimonial::query()
+            ->active()
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('home.index', compact('categories', 'featuredCategory', 'dayUseCategory', 'packages', 'memoryImages', 'testimonials'));
     }
 }
