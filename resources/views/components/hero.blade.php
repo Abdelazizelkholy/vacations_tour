@@ -77,7 +77,7 @@
             </div>
 
             <button type="button" onclick="document.getElementById('packages').scrollIntoView({ behavior: 'smooth' })"
-                    class="bg-[#283575] text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-900 transition flex items-center justify-center gap-2">
+                    class="bg-[#A0522D] text-white px-6 py-3 rounded-xl font-bold hover:bg-[#7C3F22] transition flex items-center justify-center gap-2">
                 <x-heroicon-o-magnifying-glass class="w-5 h-5" />
                 {{ __('بحث') }}
             </button>

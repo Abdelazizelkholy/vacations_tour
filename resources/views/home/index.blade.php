@@ -54,7 +54,7 @@
 
     <x-travel-memories :images="$memoryImages" />
 
-    <section class="bg-white py-20">
+    <section class="bg-[#FAF6EC] py-20">
         <div class="max-w-7xl mx-auto px-6">
             <h2 class="text-3xl md:text-4xl font-black text-center mb-12">{{ __('لماذا تختارنا') }}</h2>
 
@@ -83,7 +83,7 @@
             <h2 class="text-3xl md:text-4xl font-black mb-4">{{ __('لديك استفسار؟') }}</h2>
             <p class="text-gray-500 mb-8">{{ __('تواصل معنا وسنساعدك في اختيار رحلتك القادمة.') }}</p>
             <a href="{{ route('contact.index') }}"
-               class="inline-block bg-[#283575] text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-900 transition">
+               class="inline-block bg-[#A0522D] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#7C3F22] transition">
                 {{ __('اتصل بنا') }}
             </a>
         </div>
@@ -113,10 +113,10 @@
 
             document.querySelectorAll('[data-category-card]').forEach((card) => {
                 const isActive = card.dataset.categoryCard === selectedCategory;
-                card.classList.toggle('border-[#283575]', isActive);
+                card.classList.toggle('border-[#A0522D]', isActive);
                 card.classList.toggle('ring-2', isActive);
-                card.classList.toggle('ring-[#283575]/30', isActive);
-                card.classList.toggle('bg-[#283575]/5', isActive);
+                card.classList.toggle('ring-[#A0522D]/30', isActive);
+                card.classList.toggle('bg-[#A0522D]/5', isActive);
             });
         }
 

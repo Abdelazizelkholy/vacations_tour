@@ -21,7 +21,7 @@
     <div>
         <h3 class="font-bold text-lg mb-3">{{ __('السعر') }}</h3>
         <select id="priceFilter" onchange="applyFilters()"
-                class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#283575] outline-none">
+                class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#A0522D] outline-none">
             <option value="">{{ __('كل الأسعار') }}</option>
             <option value="under-3000">{{ __('أقل من 3,000 EGP') }}</option>
             <option value="3000-6000">3,000 - 6,000 EGP</option>
@@ -32,7 +32,7 @@
     <div class="pt-6">
         <h3 class="font-bold text-lg mb-3">{{ __('النجوم') }}</h3>
         <select id="starsFilter" onchange="applyFilters()"
-                class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#283575] outline-none">
+                class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#A0522D] outline-none">
             <option value="">{{ __('كل التصنيفات') }}</option>
             <option value="3">{{ __('3 نجوم فأكثر') }}</option>
             <option value="4">{{ __('4 نجوم فأكثر') }}</option>
@@ -42,7 +42,7 @@
 
     <div class="pt-6">
         <h3 class="font-bold text-lg mb-3">{{ __('تاريخ الرحلة') }}</h3>
-        <div class="flex items-stretch border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[#283575] bg-white">
+        <div class="flex items-stretch border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[#A0522D] bg-white">
             <div class="flex items-center pr-3 pl-1 text-gray-400">
                 <x-heroicon-o-calendar class="w-5 h-5" />
             </div>
@@ -64,7 +64,7 @@
         @foreach($amenities as $key => $label)
             <label class="flex items-center gap-2 text-sm cursor-pointer">
                 <input type="checkbox" id="amenity-{{ $key }}" onchange="applyFilters()"
-                       class="rounded border-gray-300 text-[#283575] focus:ring-[#283575]">
+                       class="rounded border-gray-300 text-[#A0522D] focus:ring-[#A0522D]">
                 {{ __($label) }}
             </label>
         @endforeach
@@ -75,9 +75,9 @@
     <button type="button"
             data-category-card=""
             onclick="selectCategory('')"
-            class="category-card w-full flex items-center gap-3 rounded-xl p-3 text-right border transition-all duration-200 border-gray-100 bg-gray-50 hover:border-gray-200">
+            class="category-card w-full flex items-center gap-3 rounded-xl p-3 text-right border transition-all duration-200 border-[#E4D5B7] bg-[#FAF6EC] hover:border-[#A0522D]/40">
         <span class="flex items-center justify-center w-10 h-10 rounded-full shrink-0"
-              style="background: linear-gradient(135deg, #283575, #0e7490);">
+              style="background: linear-gradient(135deg, #A0522D, #7C3F22);">
             <x-heroicon-s-star class="w-5 h-5 text-white" />
         </span>
         <span class="font-semibold">{{ __('باقات مميزة') }}</span>
@@ -88,7 +88,7 @@
         <button type="button"
                 data-category-card="{{ $category->slug }}"
                 onclick="selectCategory('{{ $category->slug }}')"
-                class="category-card w-full flex items-center gap-3 rounded-xl p-3 text-right border transition-all duration-200 border-gray-100 bg-gray-50 hover:border-gray-200">
+                class="category-card w-full flex items-center gap-3 rounded-xl p-3 text-right border transition-all duration-200 border-[#E4D5B7] bg-[#FAF6EC] hover:border-[#A0522D]/40">
             <span class="flex items-center justify-center w-10 h-10 rounded-full shrink-0"
                   style="background: linear-gradient(135deg, {{ $style['from'] }}, {{ $style['to'] }});">
                 <x-dynamic-component :component="'heroicon-s-'.$style['icon']" class="w-5 h-5 text-white" />
@@ -100,7 +100,7 @@
     <button type="button"
             data-category-card="__day_use__"
             onclick="selectCategory('__day_use__')"
-            class="category-card w-full flex items-center gap-3 rounded-xl p-3 text-right border transition-all duration-200 border-gray-100 bg-gray-50 hover:border-gray-200">
+            class="category-card w-full flex items-center gap-3 rounded-xl p-3 text-right border transition-all duration-200 border-[#E4D5B7] bg-[#FAF6EC] hover:border-[#A0522D]/40">
         <span class="flex items-center justify-center w-10 h-10 rounded-full shrink-0"
               style="background: linear-gradient(135deg, #10b981, #047857);">
             <x-heroicon-s-clock class="w-5 h-5 text-white" />

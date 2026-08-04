@@ -11,7 +11,7 @@
             <img src="{{ $imageUrl }}" alt="{{ t($package->title) }}" class="h-48 w-full object-cover">
 
             @if($package->duration_text)
-                <span class="absolute top-3 right-3 bg-[#283575] text-white text-xs px-3 py-1 rounded-full">
+                <span class="absolute top-3 right-3 bg-[#A0522D] text-white text-xs px-3 py-1 rounded-full">
                     {{ t($package->duration_text) }}
                 </span>
             @endif
@@ -46,7 +46,7 @@
     <div class="border-t p-5 mt-auto flex flex-col gap-3">
         <div>
             <div class="text-xs text-gray-400">{{ __('يبدأ من') }}</div>
-            <div class="text-2xl font-black text-[#283575]">
+            <div class="text-2xl font-black text-[#A0522D]">
                 {{ number_format($package->price) }} EGP
                 <span class="text-xs font-normal text-gray-500">/ {{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</span>
             </div>
@@ -54,7 +54,7 @@
 
         <div class="flex gap-2">
             <a href="{{ route('packages.show', $package) }}"
-               class="flex-1 text-center border border-[#283575] text-[#283575] px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-[#283575]/5 transition">
+               class="flex-1 text-center border border-[#A0522D] text-[#A0522D] px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-[#A0522D]/5 transition">
                 {{ __('عرض التفاصيل') }}
             </a>
             <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes(t($package->title)) }}', {{ Illuminate\Support\Js::from($package->room_types ?? []) }})"

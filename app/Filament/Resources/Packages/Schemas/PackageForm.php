@@ -163,12 +163,27 @@ class PackageForm
                             ->label('Day Label (English)')
                             ->placeholder('e.g. Day 1'),
 
+                        TextInput::make('day_title.ar')
+                            ->label('Day Title (Arabic)')
+                            ->placeholder('e.g. الوصول والترحيب النوبي'),
+
+                        TextInput::make('day_title.en')
+                            ->label('Day Title (English)')
+                            ->placeholder('e.g. Arrival & Nubian Welcome'),
+
+                        FileUpload::make('image')
+                            ->label('Day Image')
+                            ->image()
+                            ->columnSpanFull(),
+
                         Textarea::make('details.ar')
                             ->label('Day Details (Arabic)')
-                            ->required(),
+                            ->required()
+                            ->columnSpanFull(),
 
                         Textarea::make('details.en')
-                            ->label('Day Details (English)'),
+                            ->label('Day Details (English)')
+                            ->columnSpanFull(),
                     ])
                     ->columns(2)
                     ->columnSpanFull()
