@@ -23,12 +23,20 @@
             if ($images->isEmpty()) {
                 $images = collect(['packages/sea-2.jpg']);
             }
+
+            $isVideo = fn (string $path) => \Illuminate\Support\Str::endsWith(strtolower($path), ['.mp4', '.webm', '.mov', '.m4v']);
         @endphp
 
         <div class="relative rounded-2xl overflow-hidden shadow-lg mb-4">
             @foreach($images as $i => $path)
-                <img src="{{ Storage::url($path) }}" alt="{{ t($package->title) }}"
-                     class="detail-slide w-full h-72 md:h-[420px] object-cover {{ $i === 0 ? '' : 'hidden' }}">
+                @if($isVideo($path))
+                    <video class="detail-slide w-full h-72 md:h-[420px] object-cover {{ $i === 0 ? '' : 'hidden' }}" controls preload="metadata">
+                        <source src="{{ Storage::url($path) }}">
+                    </video>
+                @else
+                    <img src="{{ Storage::url($path) }}" alt="{{ t($package->title) }}"
+                         class="detail-slide w-full h-72 md:h-[420px] object-cover {{ $i === 0 ? '' : 'hidden' }}">
+                @endif
             @endforeach
 
             @if($images->count() > 1)
@@ -51,8 +59,17 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     @foreach($images as $i => $path)
                         <button type="button" onclick="goToSlide({{ $i }})"
-                                class="rounded-xl overflow-hidden border-2 border-transparent hover:border-[#A0522D] transition">
-                            <img src="{{ Storage::url($path) }}" alt="{{ t($package->title) }}" class="h-24 w-full object-cover">
+                                class="relative rounded-xl overflow-hidden border-2 border-transparent hover:border-[#A0522D] transition">
+                            @if($isVideo($path))
+                                <video class="h-24 w-full object-cover" muted preload="metadata">
+                                    <source src="{{ Storage::url($path) }}">
+                                </video>
+                                <span class="absolute inset-0 flex items-center justify-center bg-black/20">
+                                    <x-heroicon-s-play class="w-6 h-6 text-white" />
+                                </span>
+                            @else
+                                <img src="{{ Storage::url($path) }}" alt="{{ t($package->title) }}" class="h-24 w-full object-cover">
+                            @endif
                         </button>
                     @endforeach
                 </div>

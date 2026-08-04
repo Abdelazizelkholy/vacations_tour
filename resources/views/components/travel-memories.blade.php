@@ -7,11 +7,21 @@
         <div class="w-16 h-1 bg-[#A0522D] mx-auto mt-4 rounded-full"></div>
     </div>
 
+    @php
+        $isVideo = fn (string $path) => \Illuminate\Support\Str::endsWith(strtolower($path), ['.mp4', '.webm', '.mov', '.m4v']);
+    @endphp
+
     <div class="relative max-w-4xl mx-auto px-6 mt-10">
         <div class="rounded-2xl overflow-hidden shadow-xl">
             @foreach($images as $i => $path)
-                <img src="{{ Storage::url($path) }}" alt="ذكرى سفر"
-                     class="memory-slide w-full h-[300px] md:h-[420px] object-cover {{ $i === 0 ? '' : 'hidden' }}">
+                @if($isVideo($path))
+                    <video class="memory-slide w-full h-[300px] md:h-[420px] object-cover {{ $i === 0 ? '' : 'hidden' }}" controls preload="metadata">
+                        <source src="{{ Storage::url($path) }}">
+                    </video>
+                @else
+                    <img src="{{ Storage::url($path) }}" alt="ذكرى سفر"
+                         class="memory-slide w-full h-[300px] md:h-[420px] object-cover {{ $i === 0 ? '' : 'hidden' }}">
+                @endif
             @endforeach
         </div>
 

@@ -16,14 +16,17 @@ class Booking extends Model
         'customer_name',
         'phone_number',
         'room_type',
+        'trip_date',
         'rooms_count',
         'adults_count',
         'children_count',
+        'notes',
         'status',
         'admin_notes',
     ];
 
     protected $casts = [
+        'trip_date' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

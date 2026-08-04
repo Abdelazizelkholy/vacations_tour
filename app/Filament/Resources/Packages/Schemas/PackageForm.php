@@ -109,8 +109,8 @@ class PackageForm
                     ->required(),
 
                 FileUpload::make('gallery')
-                    ->label('Gallery Images')
-                    ->image()
+                    ->label('Gallery Images & Videos')
+                    ->acceptedFileTypes(['image/*', 'video/*'])
                     ->multiple()
                     ->reorderable()
                     ->columnSpanFull(),

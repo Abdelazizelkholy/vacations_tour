@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Bookings\Schemas;
 
 use App\Models\Package;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -31,6 +32,10 @@ class BookingForm
                     ->label('Requested Room Type')
                     ->disabled(),
 
+                DatePicker::make('trip_date')
+                    ->label('Preferred Trip Date')
+                    ->disabled(),
+
                 TextInput::make('rooms_count')
                     ->label('Rooms')
                     ->disabled(),
@@ -42,6 +47,11 @@ class BookingForm
                 TextInput::make('children_count')
                     ->label('Children')
                     ->disabled(),
+
+                Textarea::make('notes')
+                    ->label('Customer Notes')
+                    ->disabled()
+                    ->columnSpanFull(),
 
                 Select::make('status')
                     ->options([

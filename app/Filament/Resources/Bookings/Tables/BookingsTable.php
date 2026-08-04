@@ -26,6 +26,12 @@ class BookingsTable
                     ->label('Room Type')
                     ->placeholder('—'),
 
+                TextColumn::make('trip_date')
+                    ->label('Trip Date')
+                    ->date()
+                    ->placeholder('—')
+                    ->sortable(),
+
                 TextColumn::make('status')
                     ->badge(),
 

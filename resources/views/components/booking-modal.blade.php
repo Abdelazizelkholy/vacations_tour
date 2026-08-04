@@ -1,5 +1,5 @@
-<dialog id="bookingModal" class="rounded-2xl shadow-2xl backdrop:bg-gray-900/60 p-0 w-full max-w-md border-0">
-    <div class="p-6 bg-white space-y-6">
+<dialog id="bookingModal" class="m-auto rounded-2xl shadow-2xl backdrop:bg-gray-900/60 p-0 w-full max-w-md max-h-[90vh] border-0">
+    <div class="p-6 bg-white space-y-6 max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center border-b pb-3">
             <h3 class="text-lg font-bold">{{ __('احجز باقتك') }}</h3>
             <button type="button" onclick="closeBookingModal()" class="text-xl leading-none">&times;</button>
@@ -20,6 +20,11 @@
             </div>
 
             <div class="mb-4">
+                <label class="block mb-2 font-semibold">{{ __('التاريخ المفضل للرحلة') }}</label>
+                <input type="date" id="trip_date" name="trip_date" class="w-full border rounded-lg p-2">
+            </div>
+
+            <div class="mb-4">
                 <label class="block mb-2 font-semibold">{{ __('الاسم بالكامل') }}</label>
                 <input id="customer_name" name="customer_name" class="w-full border rounded-lg p-2" required>
             </div>
@@ -27,6 +32,11 @@
             <div class="mb-4">
                 <label class="block mb-2 font-semibold">{{ __('رقم الهاتف') }}</label>
                 <input id="phone_number" name="phone_number" class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">{{ __('ملاحظات إضافية') }}</label>
+                <textarea id="notes" name="notes" rows="3" class="w-full border rounded-lg p-2" placeholder="{{ __('أي تفاصيل إضافية حابب تقولهالنا؟ (اختياري)') }}"></textarea>
             </div>
 
             <div id="bookingAlert" class="hidden mb-4 text-sm rounded-lg p-3"></div>
@@ -44,6 +54,10 @@
     function openBookingModal(id, title, roomTypes) {
         document.getElementById('modal_package_id').value = id;
         document.getElementById('modal_package_title').value = title;
+
+        const tripDateInput = document.getElementById('trip_date');
+        tripDateInput.value = '';
+        tripDateInput.min = new Date().toISOString().split('T')[0];
 
         const roomTypeWrapper = document.getElementById('modal_room_type_wrapper');
         const roomTypeSelect = document.getElementById('modal_room_type');
@@ -105,9 +119,11 @@
                     customer_name: document.getElementById('customer_name').value,
                     phone_number: document.getElementById('phone_number').value,
                     room_type: document.getElementById('modal_room_type').value || null,
+                    trip_date: document.getElementById('trip_date').value || null,
                     rooms_count: guests ? guests.rooms : null,
                     adults_count: guests ? guests.adults : null,
                     children_count: guests ? guests.children : null,
+                    notes: document.getElementById('notes').value || null,
                 }),
             });
 
