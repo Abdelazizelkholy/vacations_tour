@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Bookings\Schemas;
 
+use App\Models\Package;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -15,7 +16,8 @@ class BookingForm
             ->components([
 
                 Select::make('package_id')
-                    ->relationship('package', 'title')
+                    ->relationship(name: 'package')
+                    ->getOptionLabelFromRecordUsing(fn (Package $record) => t($record->title))
                     ->disabled(),
 
                 TextInput::make('customer_name')

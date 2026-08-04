@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Packages\Schemas;
 
+use App\Models\Category;
 use App\Models\Package;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -9,6 +10,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 
@@ -21,25 +24,58 @@ class PackageForm
 
                 Select::make('category_id')
                     ->label('Category')
-                    ->relationship(
-                        name: 'category',
-                        titleAttribute: 'name'
-                    )
+                    ->relationship(name: 'category')
+                    ->getOptionLabelFromRecordUsing(fn (Category $record) => t($record->name))
                     ->searchable()
                     ->preload()
                     ->required(),
 
-                TextInput::make('title')
-                    ->required()
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(fn (string $state, callable $set) => $set('slug', Str::slug($state))),
+                Tabs::make('Translations')
+                    ->columnSpanFull()
+                    ->tabs([
+
+                        Tab::make('العربية')
+                            ->schema([
+                                TextInput::make('title.ar')
+                                    ->label('Title (Arabic)')
+                                    ->required(),
+
+                                TextInput::make('destination.ar')
+                                    ->label('Destination (Arabic)')
+                                    ->required(),
+
+                                TextInput::make('duration_text.ar')
+                                    ->label('Duration Text (Arabic)')
+                                    ->placeholder('e.g. 4 أيام / 3 ليالي'),
+
+                                Textarea::make('description.ar')
+                                    ->label('Short Description (Arabic)')
+                                    ->required(),
+                            ]),
+
+                        Tab::make('English')
+                            ->schema([
+                                TextInput::make('title.en')
+                                    ->label('Title (English)')
+                                    ->live(onBlur: true)
+                                    ->afterStateUpdated(fn (?string $state, callable $set) => filled($state) ? $set('slug', Str::slug($state)) : null),
+
+                                TextInput::make('destination.en')
+                                    ->label('Destination (English)'),
+
+                                TextInput::make('duration_text.en')
+                                    ->label('Duration Text (English)')
+                                    ->placeholder('e.g. 4 Days / 3 Nights'),
+
+                                Textarea::make('description.en')
+                                    ->label('Short Description (English)'),
+                            ]),
+
+                    ]),
 
                 TextInput::make('slug')
                     ->required()
                     ->unique(ignoreRecord: true),
-
-                TextInput::make('destination')
-                    ->required(),
 
                 Select::make('stars')
                     ->label('Hotel Stars')
@@ -74,32 +110,36 @@ class PackageForm
                     ])
                     ->required(),
 
-                TextInput::make('duration_text'),
-
                 Repeater::make('schedules')
                     ->label('Recurring Trip Dates')
                     ->schema([
                         Select::make('day')
                             ->label('Recurring Day')
-                            ->options(Package::DAY_LABELS)
+                            ->options(array_map(fn ($labels) => t($labels), Package::DAY_LABELS))
                             ->required(),
 
-                        TextInput::make('duration_text')
-                            ->label('Duration for this date')
-                            ->placeholder('e.g. 4 Days / 3 Nights')
+                        TextInput::make('duration_text.ar')
+                            ->label('Duration (Arabic)')
+                            ->placeholder('e.g. 4 أيام / 3 ليالي')
                             ->required(),
+
+                        TextInput::make('duration_text.en')
+                            ->label('Duration (English)')
+                            ->placeholder('e.g. 4 Days / 3 Nights'),
                     ])
-                    ->columns(2)
+                    ->columns(3)
                     ->columnSpanFull()
                     ->addActionLabel('Add recurring date'),
 
                 Repeater::make('room_types')
                     ->label('Room Types')
                     ->schema([
-                        TextInput::make('name')
-                            ->label('Room Type Name')
-                            ->placeholder('e.g. Standard Room - Pool View')
+                        TextInput::make('name.ar')
+                            ->label('Room Type Name (Arabic)')
                             ->required(),
+
+                        TextInput::make('name.en')
+                            ->label('Room Type Name (English)'),
 
                         TextInput::make('extra_price')
                             ->label('Extra Price per Person / Night (EGP)')
@@ -107,44 +147,52 @@ class PackageForm
                             ->default(0)
                             ->helperText('Leave as 0 if included in the base price'),
                     ])
-                    ->columns(2)
+                    ->columns(3)
                     ->columnSpanFull()
                     ->addActionLabel('Add room type'),
-
-                Textarea::make('description')
-                    ->label('Short Description')
-                    ->required()
-                    ->columnSpanFull(),
 
                 Repeater::make('itinerary')
                     ->label('Trip Itinerary (shown as tabs)')
                     ->schema([
-                        TextInput::make('day_label')
-                            ->label('Day Label')
+                        TextInput::make('day_label.ar')
+                            ->label('Day Label (Arabic)')
                             ->placeholder('e.g. اليوم الأول')
                             ->required(),
 
-                        Textarea::make('details')
-                            ->label('Day Details')
+                        TextInput::make('day_label.en')
+                            ->label('Day Label (English)')
+                            ->placeholder('e.g. Day 1'),
+
+                        Textarea::make('details.ar')
+                            ->label('Day Details (Arabic)')
                             ->required(),
+
+                        Textarea::make('details.en')
+                            ->label('Day Details (English)'),
                     ])
-                    ->columns(1)
+                    ->columns(2)
                     ->columnSpanFull()
                     ->addActionLabel('Add day'),
 
                 Repeater::make('accommodations')
                     ->label('Accommodation (shown as tabs)')
                     ->schema([
-                        TextInput::make('title')
-                            ->label('Title')
+                        TextInput::make('title.ar')
+                            ->label('Title (Arabic)')
                             ->placeholder('e.g. الإقامة الأساسية')
                             ->required(),
 
-                        Textarea::make('details')
-                            ->label('Details')
+                        TextInput::make('title.en')
+                            ->label('Title (English)'),
+
+                        Textarea::make('details.ar')
+                            ->label('Details (Arabic)')
                             ->required(),
+
+                        Textarea::make('details.en')
+                            ->label('Details (English)'),
                     ])
-                    ->columns(1)
+                    ->columns(2)
                     ->columnSpanFull()
                     ->addActionLabel('Add accommodation option'),
 

@@ -6,16 +6,16 @@
     </svg>
 
     <div class="relative w-full max-w-7xl mx-auto px-6 text-center md:text-right">
-        <h1 class="text-4xl md:text-5xl font-black drop-shadow">اكتشف مصر</h1>
-        <p class="mt-4 text-xl md:text-2xl italic font-semibold text-amber-300 drop-shadow">مش بنبيع رحلة... بنصنع ذكريات</p>
-        <p class="mt-3 text-lg text-blue-100 drop-shadow">استكشف أفضل الفنادق والباقات مع Vacations.</p>
+        <h1 class="text-4xl md:text-5xl font-black drop-shadow">{{ __('اكتشف مصر') }}</h1>
+        <p class="mt-4 text-xl md:text-2xl italic font-semibold text-amber-300 drop-shadow">{{ __('مش بنبيع رحلة... بنصنع ذكريات') }}</p>
+        <p class="mt-3 text-lg text-blue-100 drop-shadow">{{ __('استكشف أفضل الفنادق والباقات مع Vacations.') }}</p>
 
         <div class="mt-10 max-w-3xl mx-auto md:mx-0 bg-white rounded-2xl shadow-2xl p-2 flex flex-col md:flex-row md:items-stretch gap-2 md:gap-0">
             <div class="flex-[2] flex items-center gap-2 px-3 py-2">
                 <x-heroicon-o-map-pin class="w-5 h-5 text-gray-400 shrink-0" />
                 <div class="flex-1 text-right">
-                    <label for="heroSearch" class="block text-[10px] text-gray-400">الوجهة أو الفندق</label>
-                    <input type="text" id="heroSearch" oninput="applyFilters()" placeholder="ابحث عن وجهة أو اسم فندق..."
+                    <label for="heroSearch" class="block text-[10px] text-gray-400">{{ __('الوجهة أو الفندق') }}</label>
+                    <input type="text" id="heroSearch" oninput="applyFilters()" placeholder="{{ __('ابحث عن وجهة أو اسم فندق...') }}"
                            class="w-full outline-none text-gray-800 text-right bg-transparent">
                 </div>
             </div>
@@ -26,7 +26,7 @@
             <div class="flex-1 flex items-center gap-2 px-3 py-2">
                 <x-heroicon-o-calendar class="w-5 h-5 text-gray-400 shrink-0" />
                 <div class="flex-1">
-                    <label for="heroDateFrom" class="block text-[10px] text-gray-400">من</label>
+                    <label for="heroDateFrom" class="block text-[10px] text-gray-400">{{ __('من') }}</label>
                     <input type="date" id="heroDateFrom" onchange="syncHeroDates()"
                            class="w-full outline-none text-gray-800 bg-transparent">
                 </div>
@@ -37,7 +37,7 @@
 
             <div class="flex-1 flex items-center gap-2 px-3 py-2">
                 <div class="flex-1">
-                    <label for="heroDateTo" class="block text-[10px] text-gray-400">إلى</label>
+                    <label for="heroDateTo" class="block text-[10px] text-gray-400">{{ __('إلى') }}</label>
                     <input type="date" id="heroDateTo" onchange="syncHeroDates()"
                            class="w-full outline-none text-gray-800 bg-transparent">
                 </div>
@@ -51,8 +51,8 @@
                         class="w-full h-full flex items-center gap-2 px-3 py-2 text-right">
                     <x-heroicon-o-users class="w-5 h-5 text-gray-400 shrink-0" />
                     <div class="flex-1">
-                        <label class="block text-[10px] text-gray-400">عدد المسافرين</label>
-                        <span id="guestsSummary" class="text-sm text-gray-800 whitespace-nowrap">بالغين: 2, طفل: 0</span>
+                        <label class="block text-[10px] text-gray-400">{{ __('عدد المسافرين') }}</label>
+                        <span id="guestsSummary" class="text-sm text-gray-800 whitespace-nowrap">{{ __('بالغين') }}: 2, {{ __('طفل') }}: 0</span>
                     </div>
                 </button>
 
@@ -64,14 +64,14 @@
                             <option value="3">3</option>
                             <option value="4">4</option>
                         </select>
-                        <label class="text-sm font-semibold text-gray-800">الغرف:</label>
+                        <label class="text-sm font-semibold text-gray-800">{{ __('الغرف') }}:</label>
                     </div>
 
                     <div id="roomRows" class="space-y-3 max-h-56 overflow-y-auto"></div>
 
                     <button type="button" onclick="confirmGuests()"
                             class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-bold text-sm">
-                        اضغط موافق
+                        {{ __('اضغط موافق') }}
                     </button>
                 </div>
             </div>
@@ -79,7 +79,7 @@
             <button type="button" onclick="document.getElementById('packages').scrollIntoView({ behavior: 'smooth' })"
                     class="bg-[#283575] text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-900 transition flex items-center justify-center gap-2">
                 <x-heroicon-o-magnifying-glass class="w-5 h-5" />
-                بحث
+                {{ __('بحث') }}
             </button>
         </div>
     </div>
@@ -94,6 +94,10 @@
 <script>
     let guestsSelection = { rooms: 1, adults: 2, children: 0 };
 
+    const roomLabel = @json(__('غرفة'));
+    const adultsLabel = @json(__('بالغين'));
+    const childrenLabel = @json(__('طفل'));
+
     function renderRoomRows() {
         const roomsCount = parseInt(document.getElementById('roomsCount').value, 10);
         const container = document.getElementById('roomRows');
@@ -103,15 +107,15 @@
             const row = document.createElement('div');
             row.className = 'flex items-center justify-between gap-2 text-sm text-gray-800 border-b border-gray-100 pb-2 last:border-b-0 last:pb-0';
             row.innerHTML = `
-                <span class="text-gray-500 shrink-0">غرفة ${i}:</span>
+                <span class="text-gray-500 shrink-0">${roomLabel} ${i}:</span>
                 <span class="flex items-center gap-1 text-gray-800">
-                    بالغين:
+                    ${adultsLabel}:
                     <select class="room-adults border border-gray-300 rounded-lg px-1 py-1 text-sm text-gray-800 bg-white">
                         ${[1, 2, 3, 4].map((n) => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n}</option>`).join('')}
                     </select>
                 </span>
                 <span class="flex items-center gap-1 text-gray-800">
-                    طفل:
+                    ${childrenLabel}:
                     <select class="room-children border border-gray-300 rounded-lg px-1 py-1 text-sm text-gray-800 bg-white">
                         ${[0, 1, 2, 3].map((n) => `<option value="${n}">${n}</option>`).join('')}
                     </select>
@@ -134,7 +138,7 @@
         document.querySelectorAll('.room-children').forEach((el) => totalChildren += parseInt(el.value, 10));
 
         guestsSelection = { rooms: roomsCount, adults: totalAdults, children: totalChildren };
-        document.getElementById('guestsSummary').textContent = `بالغين: ${totalAdults}, طفل: ${totalChildren}`;
+        document.getElementById('guestsSummary').textContent = `${adultsLabel}: ${totalAdults}, ${childrenLabel}: ${totalChildren}`;
         document.getElementById('guestsPopover').classList.add('hidden');
     }
 

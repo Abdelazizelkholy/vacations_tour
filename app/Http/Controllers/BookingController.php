@@ -15,10 +15,12 @@ class BookingController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Your booking inquiry for ' . $booking->package->title . ' has been received! We will contact you shortly.',
+                'message' => __('تم استلام طلب حجزك لـ :title بنجاح! سنتواصل معك قريبًا.', [
+                    'title' => t($booking->package->title),
+                ]),
             ]);
         }
 
-        return back()->with('success', 'Booking submitted successfully!');
+        return back()->with('success', __('تم إرسال طلب الحجز بنجاح!'));
     }
 }

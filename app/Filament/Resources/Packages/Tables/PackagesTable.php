@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Packages\Tables;
 
+use App\Models\Category;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -22,15 +23,16 @@ class PackagesTable
                 ImageColumn::make('image_path'),
 
                 TextColumn::make('category.name')
+                    ->formatStateUsing(fn ($state) => t($state))
                     ->badge()
-                    ->sortable()
-                    ->searchable(),
-
-                TextColumn::make('title')
-                    ->searchable()
                     ->sortable(),
 
-                TextColumn::make('destination'),
+                TextColumn::make('title')
+                    ->formatStateUsing(fn ($state) => t($state))
+                    ->sortable(),
+
+                TextColumn::make('destination')
+                    ->formatStateUsing(fn ($state) => t($state)),
 
                 TextColumn::make('stars')
                     ->formatStateUsing(fn (?int $state) => $state ? str_repeat('⭐', $state) : '—'),
@@ -53,7 +55,7 @@ class PackagesTable
             ->filters([
                 SelectFilter::make('category_id')
                     ->label('Category')
-                    ->relationship('category', 'name'),
+                    ->options(fn () => Category::query()->get()->mapWithKeys(fn (Category $category) => [$category->id => t($category->name)])),
 
                 TernaryFilter::make('is_featured'),
                 TernaryFilter::make('is_day_use'),

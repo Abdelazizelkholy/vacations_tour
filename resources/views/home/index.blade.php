@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Vacations Tours - اكتشف مصر')
+@section('title', __('Vacations Tours - اكتشف مصر'))
 
 @section('content')
 
@@ -12,9 +12,9 @@
             <x-category-section :categories="$categories" />
 
             <div class="md:col-span-3">
-                <h2 id="packagesHeading" class="text-3xl md:text-4xl font-black mb-8">باقات مميزة</h2>
+                <h2 id="packagesHeading" class="text-3xl md:text-4xl font-black mb-8">{{ __('باقات مميزة') }}</h2>
 
-                <p id="noPackagesMessage" class="hidden text-center text-gray-500">لا توجد باقات تطابق البحث الحالي.</p>
+                <p id="noPackagesMessage" class="hidden text-center text-gray-500">{{ __('لا توجد باقات تطابق البحث الحالي.') }}</p>
 
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($packages as $package)
@@ -22,8 +22,8 @@
                              data-category="{{ $package->category->slug }}"
                              data-featured="{{ $package->is_featured ? '1' : '0' }}"
                              data-price="{{ $package->price }}"
-                             data-destination="{{ Str::lower($package->destination) }}"
-                             data-title="{{ Str::lower($package->title) }}"
+                             data-destination="{{ Str::lower(t($package->destination)) }}"
+                             data-title="{{ Str::lower(t($package->title)) }}"
                              data-stars="{{ $package->stars ?? 0 }}"
                              data-aqua-park="{{ $package->has_aqua_park ? '1' : '0' }}"
                              data-all-inclusive="{{ $package->is_all_inclusive ? '1' : '0' }}"
@@ -39,12 +39,12 @@
                 <div id="pagination" class="hidden items-center justify-center gap-4 mt-10">
                     <button id="prevPageBtn" onclick="goToPage(-1)"
                             class="px-4 py-2 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent">
-                        السابق
+                        {{ __('السابق') }}
                     </button>
                     <span id="pageIndicator" class="text-sm text-gray-600"></span>
                     <button id="nextPageBtn" onclick="goToPage(1)"
                             class="px-4 py-2 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent">
-                        التالي
+                        {{ __('التالي') }}
                     </button>
                 </div>
             </div>
@@ -56,23 +56,23 @@
 
     <section class="bg-white py-20">
         <div class="max-w-7xl mx-auto px-6">
-            <h2 class="text-3xl md:text-4xl font-black text-center mb-12">لماذا تختارنا</h2>
+            <h2 class="text-3xl md:text-4xl font-black text-center mb-12">{{ __('لماذا تختارنا') }}</h2>
 
             <div class="grid md:grid-cols-3 gap-8 text-center">
                 <div>
                     <span class="text-4xl block mb-4">💰</span>
-                    <h3 class="font-bold text-xl mb-2">أفضل الأسعار</h3>
-                    <p class="text-gray-500">باقات مضمونة بأفضل قيمة مقابل السعر.</p>
+                    <h3 class="font-bold text-xl mb-2">{{ __('أفضل الأسعار') }}</h3>
+                    <p class="text-gray-500">{{ __('باقات مضمونة بأفضل قيمة مقابل السعر.') }}</p>
                 </div>
                 <div>
                     <span class="text-4xl block mb-4">🛎️</span>
-                    <h3 class="font-bold text-xl mb-2">دعم على مدار الساعة</h3>
-                    <p class="text-gray-500">فريقنا جاهز لمساعدتك قبل وأثناء رحلتك.</p>
+                    <h3 class="font-bold text-xl mb-2">{{ __('دعم على مدار الساعة') }}</h3>
+                    <p class="text-gray-500">{{ __('فريقنا جاهز لمساعدتك قبل وأثناء رحلتك.') }}</p>
                 </div>
                 <div>
                     <span class="text-4xl block mb-4">✅</span>
-                    <h3 class="font-bold text-xl mb-2">حجز موثوق</h3>
-                    <p class="text-gray-500">تأكيد سريع ومتابعة شخصية لكل حجز.</p>
+                    <h3 class="font-bold text-xl mb-2">{{ __('حجز موثوق') }}</h3>
+                    <p class="text-gray-500">{{ __('تأكيد سريع ومتابعة شخصية لكل حجز.') }}</p>
                 </div>
             </div>
         </div>
@@ -80,11 +80,11 @@
 
     <section class="py-20">
         <div class="max-w-3xl mx-auto px-6 text-center">
-            <h2 class="text-3xl md:text-4xl font-black mb-4">لديك استفسار؟</h2>
-            <p class="text-gray-500 mb-8">تواصل معنا وسنساعدك في اختيار رحلتك القادمة.</p>
+            <h2 class="text-3xl md:text-4xl font-black mb-4">{{ __('لديك استفسار؟') }}</h2>
+            <p class="text-gray-500 mb-8">{{ __('تواصل معنا وسنساعدك في اختيار رحلتك القادمة.') }}</p>
             <a href="{{ route('contact.index') }}"
                class="inline-block bg-[#283575] text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-900 transition">
-                اتصل بنا
+                {{ __('اتصل بنا') }}
             </a>
         </div>
     </section>
@@ -94,19 +94,22 @@
     <script>
         const categoryNames = {
             @foreach($categories as $category)
-                '{{ $category->slug }}': '{{ addslashes($category->name) }}',
+                '{{ $category->slug }}': '{{ addslashes(t($category->name)) }}',
             @endforeach
         };
 
         const PACKAGES_PER_PAGE = 6;
+        const featuredHeading = @json(__('باقات مميزة'));
+        const dayUseHeading = @json('Day Use - '.__('الباقات'));
+        const pageIndicatorTemplate = @json(__('صفحة :current من :total'));
 
         let selectedCategory = new URLSearchParams(window.location.search).get('category') ?? '';
         let currentPage = 1;
 
         function updateActiveCategoryUI() {
             document.getElementById('packagesHeading').textContent = selectedCategory === '__day_use__'
-                ? 'Day Use - الباقات'
-                : (selectedCategory ? `${categoryNames[selectedCategory] ?? ''} - الباقات` : 'باقات مميزة');
+                ? dayUseHeading
+                : (selectedCategory ? `${categoryNames[selectedCategory] ?? ''} - ${@json(__('الباقات'))}` : featuredHeading);
 
             document.querySelectorAll('[data-category-card]').forEach((card) => {
                 const isActive = card.dataset.categoryCard === selectedCategory;
@@ -204,7 +207,9 @@
             const pagination = document.getElementById('pagination');
             pagination.classList.toggle('hidden', totalPages <= 1);
             pagination.classList.toggle('flex', totalPages > 1);
-            document.getElementById('pageIndicator').textContent = `صفحة ${currentPage} من ${totalPages}`;
+            document.getElementById('pageIndicator').textContent = pageIndicatorTemplate
+                .replace(':current', currentPage)
+                .replace(':total', totalPages);
             document.getElementById('prevPageBtn').disabled = currentPage <= 1;
             document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
         }

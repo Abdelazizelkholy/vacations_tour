@@ -5,8 +5,9 @@ namespace App\Filament\Resources\Categories\Schemas;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Str;
 
 class CategoryForm
 {
@@ -15,17 +16,34 @@ class CategoryForm
         return $schema
             ->components([
 
-                TextInput::make('name')
-                    ->required()
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(fn (string $state, callable $set) => $set('slug', Str::slug($state))),
+                Tabs::make('Translations')
+                    ->columnSpanFull()
+                    ->tabs([
+
+                        Tab::make('العربية')
+                            ->schema([
+                                TextInput::make('name.ar')
+                                    ->label('Name (Arabic)')
+                                    ->required(),
+
+                                Textarea::make('description.ar')
+                                    ->label('Description (Arabic)'),
+                            ]),
+
+                        Tab::make('English')
+                            ->schema([
+                                TextInput::make('name.en')
+                                    ->label('Name (English)'),
+
+                                Textarea::make('description.en')
+                                    ->label('Description (English)'),
+                            ]),
+
+                    ]),
 
                 TextInput::make('slug')
                     ->required()
                     ->unique(ignoreRecord: true),
-
-                Textarea::make('description')
-                    ->columnSpanFull(),
 
                 Toggle::make('is_active')
                     ->label('Visible on the public site')

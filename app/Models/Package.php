@@ -40,6 +40,10 @@ class Package extends Model
     protected $casts = [
         'price' => 'decimal:2',
         'is_featured' => 'boolean',
+        'title' => 'array',
+        'destination' => 'array',
+        'description' => 'array',
+        'duration_text' => 'array',
         'gallery' => 'array',
         'schedules' => 'array',
         'room_types' => 'array',
@@ -54,16 +58,16 @@ class Package extends Model
     ];
 
     /**
-     * Arabic labels for the days used in recurring schedules.
+     * Bilingual labels for the days used in recurring schedules.
      */
     public const DAY_LABELS = [
-        'sunday' => 'الأحد',
-        'monday' => 'الإثنين',
-        'tuesday' => 'الثلاثاء',
-        'wednesday' => 'الأربعاء',
-        'thursday' => 'الخميس',
-        'friday' => 'الجمعة',
-        'saturday' => 'السبت',
+        'sunday' => ['ar' => 'الأحد', 'en' => 'Sunday'],
+        'monday' => ['ar' => 'الإثنين', 'en' => 'Monday'],
+        'tuesday' => ['ar' => 'الثلاثاء', 'en' => 'Tuesday'],
+        'wednesday' => ['ar' => 'الأربعاء', 'en' => 'Wednesday'],
+        'thursday' => ['ar' => 'الخميس', 'en' => 'Thursday'],
+        'friday' => ['ar' => 'الجمعة', 'en' => 'Friday'],
+        'saturday' => ['ar' => 'السبت', 'en' => 'Saturday'],
     ];
 
     /**

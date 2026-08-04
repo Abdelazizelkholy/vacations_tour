@@ -1,7 +1,7 @@
 <dialog id="bookingModal" class="rounded-2xl shadow-2xl backdrop:bg-gray-900/60 p-0 w-full max-w-md border-0">
     <div class="p-6 bg-white space-y-6">
         <div class="flex justify-between items-center border-b pb-3">
-            <h3 class="text-lg font-bold">احجز باقتك</h3>
+            <h3 class="text-lg font-bold">{{ __('احجز باقتك') }}</h3>
             <button type="button" onclick="closeBookingModal()" class="text-xl leading-none">&times;</button>
         </div>
 
@@ -10,29 +10,29 @@
             <input type="hidden" id="modal_package_id" name="package_id">
 
             <div class="mb-4">
-                <label class="block mb-2 font-semibold">الباقة</label>
+                <label class="block mb-2 font-semibold">{{ __('الباقة') }}</label>
                 <input id="modal_package_title" class="w-full border rounded-lg p-2 bg-gray-100" readonly>
             </div>
 
             <div id="modal_room_type_wrapper" class="mb-4 hidden">
-                <label class="block mb-2 font-semibold">نوع الغرفة</label>
+                <label class="block mb-2 font-semibold">{{ __('نوع الغرفة') }}</label>
                 <select id="modal_room_type" class="w-full border rounded-lg p-2"></select>
             </div>
 
             <div class="mb-4">
-                <label class="block mb-2 font-semibold">الاسم بالكامل</label>
+                <label class="block mb-2 font-semibold">{{ __('الاسم بالكامل') }}</label>
                 <input id="customer_name" name="customer_name" class="w-full border rounded-lg p-2" required>
             </div>
 
             <div class="mb-4">
-                <label class="block mb-2 font-semibold">رقم الهاتف</label>
+                <label class="block mb-2 font-semibold">{{ __('رقم الهاتف') }}</label>
                 <input id="phone_number" name="phone_number" class="w-full border rounded-lg p-2" required>
             </div>
 
             <div id="bookingAlert" class="hidden mb-4 text-sm rounded-lg p-3"></div>
 
             <button id="submitBtn" class="bg-[#283575] text-white w-full py-3 rounded-lg font-bold">
-                تأكيد الحجز
+                {{ __('تأكيد الحجز') }}
             </button>
         </form>
     </div>
@@ -52,15 +52,16 @@
         if (Array.isArray(roomTypes) && roomTypes.length > 0) {
             const defaultOption = document.createElement('option');
             defaultOption.value = '';
-            defaultOption.textContent = 'بدون ترقية غرفة';
+            defaultOption.textContent = '{{ __('بدون ترقية غرفة') }}';
             roomTypeSelect.appendChild(defaultOption);
 
             roomTypes.forEach((room) => {
+                const roomName = window.t(room.name);
                 const option = document.createElement('option');
-                option.value = room.name;
+                option.value = roomName;
                 option.textContent = room.extra_price > 0
-                    ? `${room.name} (+${room.extra_price} جنيه للفرد/الليلة)`
-                    : room.name;
+                    ? `${roomName} (+${room.extra_price} جنيه للفرد/الليلة)`
+                    : roomName;
                 roomTypeSelect.appendChild(option);
             });
 
@@ -117,7 +118,7 @@
                 document.getElementById('bookingForm').reset();
                 setTimeout(closeBookingModal, 1500);
             } else {
-                showBookingAlert(data.message ?? 'حدث خطأ، برجاء المحاولة مرة أخرى.', true);
+                showBookingAlert(data.message ?? '{{ __('حدث خطأ، برجاء المحاولة مرة أخرى.') }}', true);
             }
         } finally {
             submitBtn.disabled = false;

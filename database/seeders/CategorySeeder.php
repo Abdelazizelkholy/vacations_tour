@@ -10,10 +10,26 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['name' => 'دهب', 'slug' => 'dahab', 'description' => 'مدينة ساحلية هادئة على البحر الأحمر.'],
-            ['name' => 'العين السخنة', 'slug' => 'ain-sokhna', 'description' => 'أقرب وجهة شاطئية للقاهرة.'],
-            ['name' => 'شرم الشيخ', 'slug' => 'sharm', 'description' => 'الغوص والمنتجعات على ساحل سيناء.'],
-            ['name' => 'سيوة', 'slug' => 'siwa', 'description' => 'واحة صحراوية بها عيون مياه طبيعية.'],
+            [
+                'slug' => 'dahab',
+                'name' => ['ar' => 'دهب', 'en' => 'Dahab'],
+                'description' => ['ar' => 'مدينة ساحلية هادئة على البحر الأحمر.', 'en' => 'A relaxed coastal town on the Red Sea.'],
+            ],
+            [
+                'slug' => 'ain-sokhna',
+                'name' => ['ar' => 'العين السخنة', 'en' => 'Ain Sokhna'],
+                'description' => ['ar' => 'أقرب وجهة شاطئية للقاهرة.', 'en' => 'The closest beach destination to Cairo.'],
+            ],
+            [
+                'slug' => 'sharm',
+                'name' => ['ar' => 'شرم الشيخ', 'en' => 'Sharm El Sheikh'],
+                'description' => ['ar' => 'الغوص والمنتجعات على ساحل سيناء.', 'en' => 'Diving and resorts on the Sinai coast.'],
+            ],
+            [
+                'slug' => 'siwa',
+                'name' => ['ar' => 'سيوة', 'en' => 'Siwa'],
+                'description' => ['ar' => 'واحة صحراوية بها عيون مياه طبيعية.', 'en' => 'A desert oasis with natural springs.'],
+            ],
         ];
 
         foreach ($categories as $category) {

@@ -14,7 +14,8 @@ class BookingsTable
         return $table
             ->columns([
 
-                TextColumn::make('package.title'),
+                TextColumn::make('package.title')
+                    ->formatStateUsing(fn ($state) => t($state)),
 
                 TextColumn::make('customer_name')
                     ->searchable(),

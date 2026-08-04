@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'اتصل بنا - Vacations Tours')
+@section('title', __('اتصل بنا').' - Vacations Tours')
 
 @section('content')
     <div class="max-w-4xl mx-auto px-6 py-16">
         <div class="text-center mb-12 space-y-3">
-            <h1 class="text-4xl font-extrabold text-[#283575]">اتصل بنا</h1>
-            <p class="text-gray-500">هل لديك أسئلة عن باقاتنا أو تحتاج رحلة مخصصة؟ أرسل لنا رسالة!</p>
+            <h1 class="text-4xl font-extrabold text-[#283575]">{{ __('اتصل بنا') }}</h1>
+            <p class="text-gray-500">{{ __('هل لديك أسئلة عن باقاتنا أو تحتاج رحلة مخصصة؟ أرسل لنا رسالة!') }}</p>
         </div>
 
         @if(session('success'))
@@ -21,14 +21,14 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label for="name" class="block text-xs font-bold text-gray-700 uppercase mb-2">الاسم بالكامل *</label>
+                        <label for="name" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('الاسم بالكامل') }} *</label>
                         <input type="text" name="name" id="name" value="{{ old('name') }}" required
                                class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#283575] outline-none">
                         @error('name') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
-                        <label for="email" class="block text-xs font-bold text-gray-700 uppercase mb-2">البريد الإلكتروني *</label>
+                        <label for="email" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('البريد الإلكتروني') }} *</label>
                         <input type="email" name="email" id="email" value="{{ old('email') }}" required
                                class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#283575] outline-none">
                         @error('email') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
@@ -37,14 +37,14 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label for="phone" class="block text-xs font-bold text-gray-700 uppercase mb-2">رقم الهاتف</label>
+                        <label for="phone" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('رقم الهاتف') }}</label>
                         <input type="tel" name="phone" id="phone" value="{{ old('phone') }}"
                                class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#283575] outline-none">
                         @error('phone') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
-                        <label for="subject" class="block text-xs font-bold text-gray-700 uppercase mb-2">الموضوع</label>
+                        <label for="subject" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('الموضوع') }}</label>
                         <input type="text" name="subject" id="subject" value="{{ old('subject') }}"
                                class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#283575] outline-none">
                         @error('subject') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
@@ -52,14 +52,14 @@
                 </div>
 
                 <div>
-                    <label for="message" class="block text-xs font-bold text-gray-700 uppercase mb-2">الرسالة *</label>
+                    <label for="message" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('الرسالة') }} *</label>
                     <textarea name="message" id="message" rows="5" required
                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#283575] outline-none">{{ old('message') }}</textarea>
                     @error('message') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <button type="submit" class="w-full bg-[#283575] text-white font-bold py-3.5 rounded-xl hover:bg-blue-900 transition shadow-md">
-                    إرسال الرسالة
+                    {{ __('إرسال الرسالة') }}
                 </button>
             </form>
         </div>

@@ -2,8 +2,8 @@
 
 <section class="py-20 bg-gradient-to-b from-white to-gray-50">
     <div class="max-w-4xl mx-auto px-6 text-center">
-        <h2 class="text-3xl md:text-4xl font-black text-[#283575]">ذكريات السفر</h2>
-        <p class="text-gray-500 mt-3">التقط سحر الرحلات التي لا تُنسى من خلال عيون مسافرينا</p>
+        <h2 class="text-3xl md:text-4xl font-black text-[#283575]">{{ __('ذكريات السفر') }}</h2>
+        <p class="text-gray-500 mt-3">{{ __('التقط سحر الرحلات التي لا تُنسى من خلال عيون مسافرينا') }}</p>
         <div class="w-16 h-1 bg-[#0e7490] mx-auto mt-4 rounded-full"></div>
     </div>
 

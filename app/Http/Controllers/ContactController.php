@@ -24,6 +24,6 @@ class ContactController extends Controller
     {
         Contact::create($request->validated());
 
-        return back()->with('success', 'Thank you for reaching out! Our team will get back to you shortly.');
+        return back()->with('success', __('شكرًا لتواصلك معنا! سيقوم فريقنا بالرد عليك قريبًا.'));
     }
 }

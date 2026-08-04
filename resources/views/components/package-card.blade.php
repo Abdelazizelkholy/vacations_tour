@@ -8,11 +8,11 @@
 <div class="bg-white rounded-2xl overflow-hidden shadow hover:shadow-xl transition h-full flex flex-col">
     <a href="{{ route('packages.show', $package) }}" class="block">
         <div class="relative">
-            <img src="{{ $imageUrl }}" alt="{{ $package->title }}" class="h-48 w-full object-cover">
+            <img src="{{ $imageUrl }}" alt="{{ t($package->title) }}" class="h-48 w-full object-cover">
 
             @if($package->duration_text)
                 <span class="absolute top-3 right-3 bg-[#283575] text-white text-xs px-3 py-1 rounded-full">
-                    {{ $package->duration_text }}
+                    {{ t($package->duration_text) }}
                 </span>
             @endif
 
@@ -32,8 +32,8 @@
         </div>
 
         <div class="p-5">
-            <small class="text-gray-400">{{ $package->destination }}</small>
-            <h3 class="font-bold text-xl mt-1">{{ $package->title }}</h3>
+            <small class="text-gray-400">{{ t($package->destination) }}</small>
+            <h3 class="font-bold text-xl mt-1">{{ t($package->title) }}</h3>
 
             @if($package->stars)
                 <div class="text-amber-400 text-sm mt-1" aria-label="{{ $package->stars }} stars">
@@ -45,21 +45,21 @@
 
     <div class="border-t p-5 mt-auto flex flex-col gap-3">
         <div>
-            <div class="text-xs text-gray-400">يبدأ من</div>
+            <div class="text-xs text-gray-400">{{ __('يبدأ من') }}</div>
             <div class="text-2xl font-black text-[#283575]">
                 {{ number_format($package->price) }} EGP
-                <span class="text-xs font-normal text-gray-500">/ {{ $package->price_type === 'per_person' ? 'للفرد' : 'لليلة' }}</span>
+                <span class="text-xs font-normal text-gray-500">/ {{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</span>
             </div>
         </div>
 
         <div class="flex gap-2">
             <a href="{{ route('packages.show', $package) }}"
                class="flex-1 text-center border border-[#283575] text-[#283575] px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-[#283575]/5 transition">
-                عرض التفاصيل
+                {{ __('عرض التفاصيل') }}
             </a>
-            <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes($package->title) }}', {{ Illuminate\Support\Js::from($package->room_types ?? []) }})"
+            <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes(t($package->title)) }}', {{ Illuminate\Support\Js::from($package->room_types ?? []) }})"
                     class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2.5 rounded-xl font-bold text-sm transition">
-                احجز
+                {{ __('احجز') }}
             </button>
         </div>
     </div>

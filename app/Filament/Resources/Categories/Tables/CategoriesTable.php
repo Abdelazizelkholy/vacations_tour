@@ -15,6 +15,7 @@ class CategoriesTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->formatStateUsing(fn ($state) => t($state))
                     ->searchable()
                     ->sortable(),
 
