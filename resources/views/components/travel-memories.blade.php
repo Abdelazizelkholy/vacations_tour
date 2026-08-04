@@ -1,10 +1,10 @@
 @props(['images'])
 
-<section class="py-20 bg-gradient-to-b from-[#F0F9FF] to-[#E0F2FE]">
+<section class="py-20 bg-gradient-to-b from-[#FFFFFF] to-[#F2F4F7]">
     <div class="max-w-4xl mx-auto px-6 text-center">
-        <h2 class="text-3xl md:text-4xl font-black text-[#0284C7]">{{ __('ذكريات السفر') }}</h2>
+        <h2 class="text-3xl md:text-4xl font-black text-[#0071C2]">{{ __('ذكريات السفر') }}</h2>
         <p class="text-gray-500 mt-3">{{ __('التقط سحر الرحلات التي لا تُنسى من خلال عيون مسافرينا') }}</p>
-        <div class="w-16 h-1 bg-[#0284C7] mx-auto mt-4 rounded-full"></div>
+        <div class="w-16 h-1 bg-[#0071C2] mx-auto mt-4 rounded-full"></div>
     </div>
 
     @php

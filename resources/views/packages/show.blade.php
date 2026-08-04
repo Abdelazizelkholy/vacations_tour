@@ -6,11 +6,11 @@
 
     <section class="max-w-5xl mx-auto px-6 py-12">
 
-        <a href="{{ route('home') }}" class="text-sm text-gray-500 hover:text-[#0284C7]">&rarr; {{ __('الرئيسية') }}</a>
+        <a href="{{ route('home') }}" class="text-sm text-gray-500 hover:text-[#0071C2]">&rarr; {{ __('الرئيسية') }}</a>
 
         <div class="mt-4 mb-8">
             <span class="text-xs text-gray-400">{{ t($package->category->name) }}</span>
-            <h1 class="text-3xl md:text-4xl font-black mt-1 text-[#0C4A6E]">{{ t($package->title) }}</h1>
+            <h1 class="text-3xl md:text-4xl font-black mt-1 text-[#003580]">{{ t($package->title) }}</h1>
             <p class="text-gray-500 mt-1">{{ t($package->destination) }}</p>
         </div>
 
@@ -54,12 +54,12 @@
         @if($images->count() > 1)
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                    <x-heroicon-o-camera class="w-5 h-5 text-[#0284C7]" /> {{ __('معرض الصور') }}
+                    <x-heroicon-o-camera class="w-5 h-5 text-[#0071C2]" /> {{ __('معرض الصور') }}
                 </h2>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     @foreach($images as $i => $path)
                         <button type="button" onclick="goToSlide({{ $i }})"
-                                class="relative rounded-xl overflow-hidden border-2 border-transparent hover:border-[#0284C7] transition">
+                                class="relative rounded-xl overflow-hidden border-2 border-transparent hover:border-[#0071C2] transition">
                             @if($isVideo($path))
                                 <video class="h-24 w-full object-cover" muted preload="metadata">
                                     <source src="{{ Storage::url($path) }}">
@@ -78,9 +78,9 @@
 
         <div class="mb-10">
             <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                <x-heroicon-o-information-circle class="w-5 h-5 text-[#0284C7]" /> {{ __('عن هذه الرحلة') }}
+                <x-heroicon-o-information-circle class="w-5 h-5 text-[#0071C2]" /> {{ __('عن هذه الرحلة') }}
             </h2>
-            <div class="bg-[#F0F9FF] rounded-xl p-6 text-gray-700 leading-relaxed">
+            <div class="bg-[#FFFFFF] rounded-xl p-6 text-gray-700 leading-relaxed">
                 {{ t($package->description) }}
             </div>
         </div>
@@ -88,14 +88,14 @@
         @if(!empty($package->itinerary))
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                    <x-heroicon-o-map class="w-5 h-5 text-[#0284C7]" /> {{ __('برنامج الرحلة') }}
+                    <x-heroicon-o-map class="w-5 h-5 text-[#0071C2]" /> {{ __('برنامج الرحلة') }}
                 </h2>
 
-                <div class="flex flex-wrap justify-center gap-1 mb-6 bg-[#E0F2FE] rounded-full p-1 w-fit mx-auto">
+                <div class="flex flex-wrap justify-center gap-1 mb-6 bg-[#F2F4F7] rounded-full p-1 w-fit mx-auto">
                     @foreach($package->itinerary as $i => $day)
                         <button type="button" onclick="switchTab('itinerary', {{ $i }})"
                                 data-itinerary-tab="{{ $i }}"
-                                class="px-5 py-2 text-sm font-bold rounded-full transition {{ $i === 0 ? 'bg-white text-[#0284C7] shadow-sm' : 'text-gray-500 hover:text-[#0284C7]' }}">
+                                class="px-5 py-2 text-sm font-bold rounded-full transition {{ $i === 0 ? 'bg-white text-[#0071C2] shadow-sm' : 'text-gray-500 hover:text-[#0071C2]' }}">
                             {{ t($day['day_label'] ?? null) }}
                         </button>
                     @endforeach
@@ -103,9 +103,9 @@
 
                 @foreach($package->itinerary as $i => $day)
                     <div data-itinerary-panel="{{ $i }}" class="{{ $i === 0 ? '' : 'hidden' }}">
-                        <div class="bg-[#F0F9FF] rounded-2xl p-6 md:p-8">
+                        <div class="bg-[#FFFFFF] rounded-2xl p-6 md:p-8">
                             @if(t($day['day_title'] ?? null))
-                                <h3 class="text-2xl font-bold text-[#0284C7] text-center mb-6">{{ t($day['day_title']) }}</h3>
+                                <h3 class="text-2xl font-bold text-[#0071C2] text-center mb-6">{{ t($day['day_title']) }}</h3>
                             @endif
 
                             @if(!empty($day['image']) && Storage::disk('public')->exists($day['image']))
@@ -127,12 +127,12 @@
         @if(count($schedules))
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                    <x-heroicon-o-calendar class="w-5 h-5 text-[#0284C7]" /> {{ __('مواعيد الرحلة') }}
+                    <x-heroicon-o-calendar class="w-5 h-5 text-[#0071C2]" /> {{ __('مواعيد الرحلة') }}
                 </h2>
 
                 <div class="space-y-4">
                     @foreach($schedules as $schedule)
-                        <div class="bg-[#F0F9FF] rounded-xl p-5">
+                        <div class="bg-[#FFFFFF] rounded-xl p-5">
                             <div class="flex justify-between items-center flex-wrap gap-2 mb-3">
                                 <div>
                                     <span class="font-bold">{{ __('كل') }} {{ t($schedule['day_label']) }}</span>
@@ -146,7 +146,7 @@
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($schedule['dates'] as $date)
-                                    <span class="bg-[#0284C7] text-white text-xs px-3 py-1.5 rounded-full">
+                                    <span class="bg-[#0071C2] text-white text-xs px-3 py-1.5 rounded-full">
                                         {{ $date->translatedFormat('d M') }}
                                     </span>
                                 @endforeach
@@ -160,9 +160,9 @@
         @if(!empty($package->room_types))
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                    <x-heroicon-o-home class="w-5 h-5 text-[#0284C7]" /> {{ __('أنواع الغرف') }}
+                    <x-heroicon-o-home class="w-5 h-5 text-[#0071C2]" /> {{ __('أنواع الغرف') }}
                 </h2>
-                <div class="bg-[#F0F9FF] rounded-xl p-6 space-y-2">
+                <div class="bg-[#FFFFFF] rounded-xl p-6 space-y-2">
                     @foreach($package->room_types as $roomType)
                         <p class="text-gray-700">
                             - {{ t($roomType['name'] ?? null) }}
@@ -180,14 +180,14 @@
         @if(!empty($package->accommodations))
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                    <x-heroicon-o-home-modern class="w-5 h-5 text-[#0284C7]" /> {{ __('الإقامة') }}
+                    <x-heroicon-o-home-modern class="w-5 h-5 text-[#0071C2]" /> {{ __('الإقامة') }}
                 </h2>
 
-                <div class="flex flex-wrap justify-center gap-1 mb-6 bg-[#E0F2FE] rounded-full p-1 w-fit mx-auto">
+                <div class="flex flex-wrap justify-center gap-1 mb-6 bg-[#F2F4F7] rounded-full p-1 w-fit mx-auto">
                     @foreach($package->accommodations as $i => $accommodation)
                         <button type="button" onclick="switchTab('accommodation', {{ $i }})"
                                 data-accommodation-tab="{{ $i }}"
-                                class="px-5 py-2 text-sm font-bold rounded-full transition {{ $i === 0 ? 'bg-white text-[#0284C7] shadow-sm' : 'text-gray-500 hover:text-[#0284C7]' }}">
+                                class="px-5 py-2 text-sm font-bold rounded-full transition {{ $i === 0 ? 'bg-white text-[#0071C2] shadow-sm' : 'text-gray-500 hover:text-[#0071C2]' }}">
                             {{ t($accommodation['title'] ?? null) }}
                         </button>
                     @endforeach
@@ -195,7 +195,7 @@
 
                 @foreach($package->accommodations as $i => $accommodation)
                     <div data-accommodation-panel="{{ $i }}" class="{{ $i === 0 ? '' : 'hidden' }}">
-                        <div class="bg-[#F0F9FF] rounded-2xl p-6 md:p-8 text-gray-700 leading-relaxed whitespace-pre-line">
+                        <div class="bg-[#FFFFFF] rounded-2xl p-6 md:p-8 text-gray-700 leading-relaxed whitespace-pre-line">
                             {{ t($accommodation['details'] ?? null) }}
                         </div>
                     </div>
@@ -205,7 +205,7 @@
 
         <div class="border-t pt-8 flex flex-wrap justify-between items-center gap-4">
             <div>
-                <div class="text-3xl font-black text-[#0284C7]">{{ number_format($package->price) }} EGP</div>
+                <div class="text-3xl font-black text-[#0071C2]">{{ number_format($package->price) }} EGP</div>
                 <div class="text-xs text-gray-500">{{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</div>
             </div>
             <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes(t($package->title)) }}', {{ Illuminate\Support\Js::from($package->room_types ?? []) }})"
@@ -237,7 +237,7 @@
             document.querySelectorAll(`[data-${group}-tab]`).forEach((btn) => {
                 const isActive = parseInt(btn.dataset[tabKey], 10) === index;
                 btn.classList.toggle('bg-white', isActive);
-                btn.classList.toggle('text-[#0284C7]', isActive);
+                btn.classList.toggle('text-[#0071C2]', isActive);
                 btn.classList.toggle('shadow-sm', isActive);
                 btn.classList.toggle('text-gray-500', !isActive);
             });
