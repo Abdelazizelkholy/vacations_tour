@@ -3,6 +3,14 @@
 @php
     $hasImage = $package->image_path && Storage::disk('public')->exists($package->image_path);
     $imageUrl = $hasImage ? Storage::url($package->image_path) : Storage::url('packages/sea-2.jpg');
+
+    $amenityLabels = [
+        'has_aqua_park' => 'أكوا بارك',
+        'is_all_inclusive' => 'شامل',
+        'is_beachfront' => 'صف أول',
+        'is_kids_friendly' => 'مناسب للأطفال',
+    ];
+    $activeAmenities = collect($amenityLabels)->filter(fn ($label, $field) => $package->{$field})->values();
 @endphp
 
 <div class="bg-white rounded-2xl overflow-hidden shadow hover:shadow-xl transition h-full flex flex-col">
@@ -35,12 +43,24 @@
             <small class="text-gray-400">{{ t($package->destination) }}</small>
             <h3 class="font-bold text-xl mt-1">{{ t($package->title) }}</h3>
 
-            @if($package->stars)
-                <div class="text-amber-400 text-sm mt-1" aria-label="{{ $package->stars }} stars">
-                    {{ str_repeat('⭐', $package->stars) }}
+            @if($package->rating)
+                <div class="flex items-center gap-1 text-sm mt-1">
+                    <span class="text-amber-400">⭐</span>
+                    <span class="font-bold text-gray-700">{{ number_format($package->rating, 1) }}</span>
+                    @if($package->review_count)
+                        <span class="text-gray-400">({{ $package->review_count }} {{ __('تقييم') }})</span>
+                    @endif
                 </div>
             @endif
         </div>
+
+        @if($activeAmenities->isNotEmpty())
+            <div class="px-5 pb-2 flex flex-wrap gap-2">
+                @foreach($activeAmenities->take(2) as $label)
+                    <span class="text-xs bg-[#F3EAD8] text-[#7C3F22] px-3 py-1 rounded-full">{{ __($label) }}</span>
+                @endforeach
+            </div>
+        @endif
     </a>
 
     <div class="border-t p-5 mt-auto flex flex-col gap-3">

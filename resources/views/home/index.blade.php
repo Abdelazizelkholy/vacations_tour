@@ -12,48 +12,42 @@
             <x-category-slider :categories="$categories" />
         </div>
 
-        <div class="grid md:grid-cols-4 gap-8">
+        <h2 id="packagesHeading" class="text-3xl md:text-4xl font-black mb-6">{{ __('باقات مميزة') }}</h2>
 
-            <x-category-section />
+        <x-category-section />
 
-            <div class="md:col-span-3">
-                <h2 id="packagesHeading" class="text-3xl md:text-4xl font-black mb-8">{{ __('باقات مميزة') }}</h2>
+        <p id="noPackagesMessage" class="hidden text-center text-gray-500">{{ __('لا توجد باقات تطابق البحث الحالي.') }}</p>
 
-                <p id="noPackagesMessage" class="hidden text-center text-gray-500">{{ __('لا توجد باقات تطابق البحث الحالي.') }}</p>
-
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach($packages as $package)
-                        <div class="package-item"
-                             data-category="{{ $package->category->slug }}"
-                             data-featured="{{ $package->is_featured ? '1' : '0' }}"
-                             data-price="{{ $package->price }}"
-                             data-destination="{{ Str::lower(t($package->destination)) }}"
-                             data-title="{{ Str::lower(t($package->title)) }}"
-                             data-stars="{{ $package->stars ?? 0 }}"
-                             data-aqua-park="{{ $package->has_aqua_park ? '1' : '0' }}"
-                             data-all-inclusive="{{ $package->is_all_inclusive ? '1' : '0' }}"
-                             data-beachfront="{{ $package->is_beachfront ? '1' : '0' }}"
-                             data-kids-friendly="{{ $package->is_kids_friendly ? '1' : '0' }}"
-                             data-day-use="{{ $package->is_day_use ? '1' : '0' }}"
-                             data-schedule-dates="{{ collect($package->upcomingSchedules())->flatMap(fn ($s) => $s['dates'])->map(fn ($d) => $d->toDateString())->implode(',') }}">
-                            <x-package-card :package="$package" />
-                        </div>
-                    @endforeach
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach($packages as $package)
+                <div class="package-item"
+                     data-category="{{ $package->category->slug }}"
+                     data-featured="{{ $package->is_featured ? '1' : '0' }}"
+                     data-price="{{ $package->price }}"
+                     data-destination="{{ Str::lower(t($package->destination)) }}"
+                     data-title="{{ Str::lower(t($package->title)) }}"
+                     data-stars="{{ $package->stars ?? 0 }}"
+                     data-aqua-park="{{ $package->has_aqua_park ? '1' : '0' }}"
+                     data-all-inclusive="{{ $package->is_all_inclusive ? '1' : '0' }}"
+                     data-beachfront="{{ $package->is_beachfront ? '1' : '0' }}"
+                     data-kids-friendly="{{ $package->is_kids_friendly ? '1' : '0' }}"
+                     data-day-use="{{ $package->is_day_use ? '1' : '0' }}"
+                     data-schedule-dates="{{ collect($package->upcomingSchedules())->flatMap(fn ($s) => $s['dates'])->map(fn ($d) => $d->toDateString())->implode(',') }}">
+                    <x-package-card :package="$package" />
                 </div>
+            @endforeach
+        </div>
 
-                <div id="pagination" class="hidden items-center justify-center gap-4 mt-10">
-                    <button id="prevPageBtn" onclick="goToPage(-1)"
-                            class="px-4 py-2 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent">
-                        {{ __('السابق') }}
-                    </button>
-                    <span id="pageIndicator" class="text-sm text-gray-600"></span>
-                    <button id="nextPageBtn" onclick="goToPage(1)"
-                            class="px-4 py-2 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent">
-                        {{ __('التالي') }}
-                    </button>
-                </div>
-            </div>
-
+        <div id="pagination" class="hidden items-center justify-center gap-4 mt-10">
+            <button id="prevPageBtn" onclick="goToPage(-1)"
+                    class="px-4 py-2 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                {{ __('السابق') }}
+            </button>
+            <span id="pageIndicator" class="text-sm text-gray-600"></span>
+            <button id="nextPageBtn" onclick="goToPage(1)"
+                    class="px-4 py-2 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                {{ __('التالي') }}
+            </button>
         </div>
     </section>
 
@@ -107,6 +101,7 @@
         const featuredHeading = @json(__('باقات مميزة'));
         const dayUseHeading = @json('Day Use - '.__('الباقات'));
         const pageIndicatorTemplate = @json(__('صفحة :current من :total'));
+        const resultsCountTemplate = @json(__(':count باقة متاحة'));
 
         let selectedCategory = new URLSearchParams(window.location.search).get('category') ?? '';
         let currentPage = 1;
@@ -208,6 +203,7 @@
             });
 
             document.getElementById('noPackagesMessage').classList.toggle('hidden', filtered.length > 0);
+            document.getElementById('resultsCount').textContent = resultsCountTemplate.replace(':count', filtered.length);
 
             const pagination = document.getElementById('pagination');
             pagination.classList.toggle('hidden', totalPages <= 1);

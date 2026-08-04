@@ -87,6 +87,19 @@ class PackageForm
                         5 => '5 ⭐⭐⭐⭐⭐',
                     ]),
 
+                TextInput::make('rating')
+                    ->label('Guest Rating (0-5)')
+                    ->numeric()
+                    ->step(0.1)
+                    ->minValue(0)
+                    ->maxValue(5)
+                    ->helperText('Shown on the package card, e.g. 4.2'),
+
+                TextInput::make('review_count')
+                    ->label('Number of Reviews')
+                    ->numeric()
+                    ->minValue(0),
+
                 FileUpload::make('image_path')
                     ->label('Main Image')
                     ->image()
