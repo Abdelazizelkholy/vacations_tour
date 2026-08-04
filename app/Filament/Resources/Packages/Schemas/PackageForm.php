@@ -112,12 +112,41 @@ class PackageForm
                     ->addActionLabel('Add room type'),
 
                 Textarea::make('description')
+                    ->label('Short Description')
                     ->required()
                     ->columnSpanFull(),
 
-                Textarea::make('accommodation_details')
-                    ->label('Accommodation')
-                    ->columnSpanFull(),
+                Repeater::make('itinerary')
+                    ->label('Trip Itinerary (shown as tabs)')
+                    ->schema([
+                        TextInput::make('day_label')
+                            ->label('Day Label')
+                            ->placeholder('e.g. اليوم الأول')
+                            ->required(),
+
+                        Textarea::make('details')
+                            ->label('Day Details')
+                            ->required(),
+                    ])
+                    ->columns(1)
+                    ->columnSpanFull()
+                    ->addActionLabel('Add day'),
+
+                Repeater::make('accommodations')
+                    ->label('Accommodation (shown as tabs)')
+                    ->schema([
+                        TextInput::make('title')
+                            ->label('Title')
+                            ->placeholder('e.g. الإقامة الأساسية')
+                            ->required(),
+
+                        Textarea::make('details')
+                            ->label('Details')
+                            ->required(),
+                    ])
+                    ->columns(1)
+                    ->columnSpanFull()
+                    ->addActionLabel('Add accommodation option'),
 
                 Toggle::make('is_featured')
                     ->label('Show in Featured Packages on the homepage')

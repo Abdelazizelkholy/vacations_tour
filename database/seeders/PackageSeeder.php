@@ -47,7 +47,13 @@ class PackageSeeder extends Seeder
                     ],
                     'room_types' => $package['is_day_use'] ? null : $roomTypes,
                     'description' => 'استمتع برحلة لا تُنسى إلى '.$package['destination'].' مع إقامة مريحة وتجارب مصحوبة بمرشدين.',
-                    'accommodation_details' => 'إقامة مريحة على الشاطئ مع تكييف هواء وإفطار يومي وسهولة الوصول لأهم معالم '.$package['destination'].'.',
+                    'itinerary' => $package['slug'] === 'siwa-oasis-desert-tour' ? [
+                        ['day_label' => 'اليوم الأول', 'details' => "الوصول لسيوة\nالتحرك للفندق واستلام الغرف\nزيارة قلعة شالي\nالتوجه لجزيرة فطناس لمشاهدة الغروب\nالعشاء من أشهر المأكولات السيوية\nالاستمتاع بنبع العيون الطبيعية الساخنة"],
+                        ['day_label' => 'اليوم الثاني', 'details' => "الإفطار صباحًا بالفندق\nزيارة كهف الملح (اختياري)\nزيارة البحيرات المالحة والطفو في البحر الميت المصري\nمشاهدة الغروب من أحد أجمل جزر سيوة\nزيارة السوق لشراء الهدايا التذكارية"],
+                    ] : null,
+                    'accommodations' => [
+                        ['title' => 'الإقامة الأساسية', 'details' => 'إقامة مريحة على الشاطئ مع تكييف هواء وإفطار يومي وسهولة الوصول لأهم معالم '.$package['destination'].'.'],
+                    ],
                     'is_featured' => $package['is_featured'],
                     'stars' => $package['stars'],
                     'has_aqua_park' => $package['has_aqua_park'],

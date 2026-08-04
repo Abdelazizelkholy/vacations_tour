@@ -59,51 +59,40 @@
             </div>
         @endif
 
-        @php
-            $itineraryDays = [];
-            $dayParts = preg_split('/(اليوم\s+[^\s:]+)\s*:/u', $package->description ?? '', -1, PREG_SPLIT_DELIM_CAPTURE);
-
-            if (count($dayParts) > 1) {
-                for ($i = 1; $i < count($dayParts); $i += 2) {
-                    $items = collect(preg_split('/\s*-\s*/u', trim($dayParts[$i + 1] ?? '')))
-                        ->map(fn ($item) => trim($item))
-                        ->filter()
-                        ->values();
-
-                    if ($items->isNotEmpty()) {
-                        $itineraryDays[] = ['label' => trim($dayParts[$i]), 'items' => $items];
-                    }
-                }
-            }
-        @endphp
-
         <div class="mb-10">
             <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
                 <x-heroicon-o-information-circle class="w-5 h-5 text-[#0e7490]" /> عن هذه الرحلة
             </h2>
+            <div class="bg-gray-50 rounded-xl p-6 text-gray-700 leading-relaxed">
+                {{ $package->description }}
+            </div>
+        </div>
 
-            @if(count($itineraryDays))
-                <div class="space-y-4">
-                    @foreach($itineraryDays as $day)
-                        <div class="bg-gray-50 rounded-xl p-5">
-                            <h3 class="font-bold text-[#283575] mb-2">{{ $day['label'] }}</h3>
-                            <ul class="space-y-1.5">
-                                @foreach($day['items'] as $item)
-                                    <li class="text-gray-700 flex gap-2">
-                                        <span class="text-[#0e7490]">•</span>
-                                        <span>{{ $item }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
+        @if(!empty($package->itinerary))
+            <div class="mb-10">
+                <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
+                    <x-heroicon-o-map class="w-5 h-5 text-[#0e7490]" /> برنامج الرحلة
+                </h2>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    @foreach($package->itinerary as $i => $day)
+                        <button type="button" onclick="switchTab('itinerary', {{ $i }})"
+                                data-itinerary-tab="{{ $i }}"
+                                class="px-4 py-2 text-sm font-bold rounded-lg transition {{ $i === 0 ? 'bg-[#283575] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
+                            {{ $day['day_label'] }}
+                        </button>
                     @endforeach
                 </div>
-            @else
-                <div class="bg-gray-50 rounded-xl p-6 text-gray-700 leading-relaxed">
-                    {{ $package->description }}
-                </div>
-            @endif
-        </div>
+
+                @foreach($package->itinerary as $i => $day)
+                    <div data-itinerary-panel="{{ $i }}" class="{{ $i === 0 ? '' : 'hidden' }}">
+                        <div class="bg-gray-50 rounded-xl p-6 text-gray-700 leading-relaxed whitespace-pre-line">
+                            {{ $day['details'] }}
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
 
         @php($schedules = $package->upcomingSchedules())
         @if(count($schedules))
@@ -159,14 +148,29 @@
             </div>
         @endif
 
-        @if($package->accommodation_details)
+        @if(!empty($package->accommodations))
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
                     <x-heroicon-o-home-modern class="w-5 h-5 text-[#0e7490]" /> الإقامة
                 </h2>
-                <div class="bg-gray-50 rounded-xl p-6 text-gray-700 leading-relaxed">
-                    {{ $package->accommodation_details }}
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    @foreach($package->accommodations as $i => $accommodation)
+                        <button type="button" onclick="switchTab('accommodation', {{ $i }})"
+                                data-accommodation-tab="{{ $i }}"
+                                class="px-4 py-2 text-sm font-bold rounded-lg transition {{ $i === 0 ? 'bg-[#283575] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
+                            {{ $accommodation['title'] }}
+                        </button>
+                    @endforeach
                 </div>
+
+                @foreach($package->accommodations as $i => $accommodation)
+                    <div data-accommodation-panel="{{ $i }}" class="{{ $i === 0 ? '' : 'hidden' }}">
+                        <div class="bg-gray-50 rounded-xl p-6 text-gray-700 leading-relaxed whitespace-pre-line">
+                            {{ $accommodation['details'] }}
+                        </div>
+                    </div>
+                @endforeach
             </div>
         @endif
 
@@ -195,6 +199,23 @@
 
         function changeSlide(delta) {
             goToSlide((currentSlide + delta + detailSlides.length) % detailSlides.length);
+        }
+
+        function switchTab(group, index) {
+            const tabKey = group + 'Tab';
+            const panelKey = group + 'Panel';
+
+            document.querySelectorAll(`[data-${group}-tab]`).forEach((btn) => {
+                const isActive = parseInt(btn.dataset[tabKey], 10) === index;
+                btn.classList.toggle('bg-[#283575]', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('bg-gray-100', !isActive);
+                btn.classList.toggle('text-gray-600', !isActive);
+            });
+
+            document.querySelectorAll(`[data-${group}-panel]`).forEach((panel) => {
+                panel.classList.toggle('hidden', parseInt(panel.dataset[panelKey], 10) !== index);
+            });
         }
     </script>
 
