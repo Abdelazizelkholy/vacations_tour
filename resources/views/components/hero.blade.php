@@ -18,7 +18,7 @@
 
         <div class="mt-10 max-w-4xl mx-auto md:mx-0 bg-white rounded-2xl shadow-2xl p-2 flex flex-col md:flex-row md:items-stretch gap-1 md:gap-0">
             <div class="flex-[2] flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition">
-                <x-heroicon-o-map-pin class="w-5 h-5 text-[#A0522D] shrink-0" />
+                <x-heroicon-o-map-pin class="w-5 h-5 text-[#0284C7] shrink-0" />
                 <div class="flex-1 text-right">
                     <label for="heroSearch" class="block text-[11px] font-semibold text-gray-400 tracking-wide">{{ __('الوجهة أو الفندق') }}</label>
                     <input type="text" id="heroSearch" oninput="applyFilters()" placeholder="{{ __('ابحث عن وجهة أو اسم فندق...') }}"
@@ -30,7 +30,7 @@
             <div class="md:hidden h-px bg-gray-100"></div>
 
             <div class="flex-1 flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition">
-                <x-heroicon-o-calendar class="w-5 h-5 text-[#A0522D] shrink-0" />
+                <x-heroicon-o-calendar class="w-5 h-5 text-[#0284C7] shrink-0" />
                 <div class="flex-1">
                     <label for="heroDateFrom" class="block text-[11px] font-semibold text-gray-400 tracking-wide">{{ __('من') }}</label>
                     <input type="date" id="heroDateFrom" onchange="syncHeroDates()"
@@ -55,7 +55,7 @@
             <div class="relative flex-1">
                 <button type="button" id="guestsToggle" onclick="toggleGuestsPopover()"
                         class="w-full h-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition text-right">
-                    <x-heroicon-o-users class="w-5 h-5 text-[#A0522D] shrink-0" />
+                    <x-heroicon-o-users class="w-5 h-5 text-[#0284C7] shrink-0" />
                     <div class="flex-1">
                         <label class="block text-[11px] font-semibold text-gray-400 tracking-wide">{{ __('عدد المسافرين') }}</label>
                         <span id="guestsSummary" class="text-sm font-semibold text-gray-800 whitespace-nowrap">{{ __('بالغين') }}: 2, {{ __('طفل') }}: 0</span>
@@ -83,7 +83,7 @@
             </div>
 
             <button type="button" onclick="document.getElementById('packages').scrollIntoView({ behavior: 'smooth' })"
-                    class="bg-[#A0522D] text-white px-6 py-3 md:py-0 rounded-xl font-bold hover:bg-[#7C3F22] transition flex items-center justify-center gap-2 shrink-0">
+                    class="bg-[#0284C7] text-white px-6 py-3 md:py-0 rounded-xl font-bold hover:bg-[#0369A1] transition flex items-center justify-center gap-2 shrink-0">
                 <x-heroicon-o-magnifying-glass class="w-5 h-5" />
                 {{ __('بحث') }}
             </button>

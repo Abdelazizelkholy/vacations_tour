@@ -19,7 +19,7 @@
             <img src="{{ $imageUrl }}" alt="{{ t($package->title) }}" class="h-48 w-full object-cover">
 
             @if($package->duration_text)
-                <span class="absolute top-3 right-3 bg-[#A0522D] text-white text-xs px-3 py-1 rounded-full">
+                <span class="absolute top-3 right-3 bg-[#0284C7] text-white text-xs px-3 py-1 rounded-full">
                     {{ t($package->duration_text) }}
                 </span>
             @endif
@@ -57,7 +57,7 @@
         @if($activeAmenities->isNotEmpty())
             <div class="px-5 pb-2 flex flex-wrap gap-2">
                 @foreach($activeAmenities->take(2) as $label)
-                    <span class="text-xs bg-[#F3EAD8] text-[#7C3F22] px-3 py-1 rounded-full">{{ __($label) }}</span>
+                    <span class="text-xs bg-[#E0F2FE] text-[#0369A1] px-3 py-1 rounded-full">{{ __($label) }}</span>
                 @endforeach
             </div>
         @endif
@@ -66,7 +66,7 @@
     <div class="border-t p-5 mt-auto flex flex-col gap-3">
         <div>
             <div class="text-xs text-gray-400">{{ __('يبدأ من') }}</div>
-            <div class="text-2xl font-black text-[#A0522D]">
+            <div class="text-2xl font-black text-[#0284C7]">
                 {{ number_format($package->price) }} EGP
                 <span class="text-xs font-normal text-gray-500">/ {{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</span>
             </div>

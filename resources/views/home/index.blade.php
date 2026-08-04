@@ -55,28 +55,28 @@
 
     <x-testimonials :testimonials="$testimonials" />
 
-    <section class="bg-[#FAF6EC] py-20">
+    <section class="bg-[#F0F9FF] py-20">
         <div class="max-w-7xl mx-auto px-6">
             <h2 class="text-3xl md:text-4xl font-black text-center mb-12">{{ __('لماذا تختارنا') }}</h2>
 
             <div class="grid md:grid-cols-3 gap-8 text-center">
                 <div>
-                    <span class="w-16 h-16 rounded-full bg-[#F3EAD8] flex items-center justify-center mx-auto mb-4">
-                        <x-heroicon-o-banknotes class="w-8 h-8 text-[#A0522D]" />
+                    <span class="w-16 h-16 rounded-full bg-[#E0F2FE] flex items-center justify-center mx-auto mb-4">
+                        <x-heroicon-o-banknotes class="w-8 h-8 text-[#0284C7]" />
                     </span>
                     <h3 class="font-bold text-xl mb-2">{{ __('أفضل الأسعار') }}</h3>
                     <p class="text-gray-500">{{ __('باقات مضمونة بأفضل قيمة مقابل السعر.') }}</p>
                 </div>
                 <div>
-                    <span class="w-16 h-16 rounded-full bg-[#F3EAD8] flex items-center justify-center mx-auto mb-4">
-                        <x-heroicon-o-chat-bubble-left-right class="w-8 h-8 text-[#A0522D]" />
+                    <span class="w-16 h-16 rounded-full bg-[#E0F2FE] flex items-center justify-center mx-auto mb-4">
+                        <x-heroicon-o-chat-bubble-left-right class="w-8 h-8 text-[#0284C7]" />
                     </span>
                     <h3 class="font-bold text-xl mb-2">{{ __('دعم على مدار الساعة') }}</h3>
                     <p class="text-gray-500">{{ __('فريقنا جاهز لمساعدتك قبل وأثناء رحلتك.') }}</p>
                 </div>
                 <div>
-                    <span class="w-16 h-16 rounded-full bg-[#F3EAD8] flex items-center justify-center mx-auto mb-4">
-                        <x-heroicon-o-check-badge class="w-8 h-8 text-[#A0522D]" />
+                    <span class="w-16 h-16 rounded-full bg-[#E0F2FE] flex items-center justify-center mx-auto mb-4">
+                        <x-heroicon-o-check-badge class="w-8 h-8 text-[#0284C7]" />
                     </span>
                     <h3 class="font-bold text-xl mb-2">{{ __('حجز موثوق') }}</h3>
                     <p class="text-gray-500">{{ __('تأكيد سريع ومتابعة شخصية لكل حجز.') }}</p>
@@ -90,7 +90,7 @@
             <h2 class="text-3xl md:text-4xl font-black mb-4">{{ __('لديك استفسار؟') }}</h2>
             <p class="text-gray-500 mb-8">{{ __('تواصل معنا وسنساعدك في اختيار رحلتك القادمة.') }}</p>
             <a href="{{ route('contact.index') }}"
-               class="inline-block bg-[#A0522D] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#7C3F22] transition">
+               class="inline-block bg-[#0284C7] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#0369A1] transition">
                 {{ __('اتصل بنا') }}
             </a>
         </div>
@@ -122,9 +122,9 @@
             document.querySelectorAll('[data-category-card]').forEach((card) => {
                 const isActive = card.dataset.categoryCard === selectedCategory;
                 card.classList.toggle('ring-2', isActive);
-                card.classList.toggle('ring-[#A0522D]', isActive);
+                card.classList.toggle('ring-[#0284C7]', isActive);
                 card.classList.toggle('ring-offset-2', isActive);
-                card.classList.toggle('bg-[#F3EAD8]', isActive);
+                card.classList.toggle('bg-[#E0F2FE]', isActive);
             });
         }
 

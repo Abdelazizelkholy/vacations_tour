@@ -5,7 +5,7 @@
 @section('content')
     <div class="max-w-4xl mx-auto px-6 py-16">
         <div class="text-center mb-12 space-y-3">
-            <h1 class="text-4xl font-extrabold text-[#A0522D]">{{ __('اتصل بنا') }}</h1>
+            <h1 class="text-4xl font-extrabold text-[#0284C7]">{{ __('اتصل بنا') }}</h1>
             <p class="text-gray-500">{{ __('هل لديك أسئلة عن باقاتنا أو تحتاج رحلة مخصصة؟ أرسل لنا رسالة!') }}</p>
         </div>
 
@@ -23,14 +23,14 @@
                     <div>
                         <label for="name" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('الاسم بالكامل') }} *</label>
                         <input type="text" name="name" id="name" value="{{ old('name') }}" required
-                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#A0522D] outline-none">
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#0284C7] outline-none">
                         @error('name') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
                         <label for="email" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('البريد الإلكتروني') }} *</label>
                         <input type="email" name="email" id="email" value="{{ old('email') }}" required
-                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#A0522D] outline-none">
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#0284C7] outline-none">
                         @error('email') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -39,14 +39,14 @@
                     <div>
                         <label for="phone" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('رقم الهاتف') }}</label>
                         <input type="tel" name="phone" id="phone" value="{{ old('phone') }}"
-                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#A0522D] outline-none">
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#0284C7] outline-none">
                         @error('phone') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
                         <label for="subject" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('الموضوع') }}</label>
                         <input type="text" name="subject" id="subject" value="{{ old('subject') }}"
-                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#A0522D] outline-none">
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#0284C7] outline-none">
                         @error('subject') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -54,11 +54,11 @@
                 <div>
                     <label for="message" class="block text-xs font-bold text-gray-700 uppercase mb-2">{{ __('الرسالة') }} *</label>
                     <textarea name="message" id="message" rows="5" required
-                              class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#A0522D] outline-none">{{ old('message') }}</textarea>
+                              class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#0284C7] outline-none">{{ old('message') }}</textarea>
                     @error('message') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <button type="submit" class="w-full bg-[#A0522D] text-white font-bold py-3.5 rounded-xl hover:bg-[#7C3F22] transition shadow-md">
+                <button type="submit" class="w-full bg-[#0284C7] text-white font-bold py-3.5 rounded-xl hover:bg-[#0369A1] transition shadow-md">
                     {{ __('إرسال الرسالة') }}
                 </button>
             </form>

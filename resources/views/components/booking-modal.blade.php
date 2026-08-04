@@ -41,7 +41,7 @@
 
             <div id="bookingAlert" class="hidden mb-4 text-sm rounded-lg p-3"></div>
 
-            <button id="submitBtn" class="bg-[#A0522D] text-white w-full py-3 rounded-lg font-bold">
+            <button id="submitBtn" class="bg-[#0284C7] text-white w-full py-3 rounded-lg font-bold">
                 {{ __('تأكيد الحجز') }}
             </button>
         </form>
