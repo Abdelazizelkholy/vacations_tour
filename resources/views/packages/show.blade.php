@@ -59,13 +59,50 @@
             </div>
         @endif
 
+        @php
+            $itineraryDays = [];
+            $dayParts = preg_split('/(اليوم\s+[^\s:]+)\s*:/u', $package->description ?? '', -1, PREG_SPLIT_DELIM_CAPTURE);
+
+            if (count($dayParts) > 1) {
+                for ($i = 1; $i < count($dayParts); $i += 2) {
+                    $items = collect(preg_split('/\s*-\s*/u', trim($dayParts[$i + 1] ?? '')))
+                        ->map(fn ($item) => trim($item))
+                        ->filter()
+                        ->values();
+
+                    if ($items->isNotEmpty()) {
+                        $itineraryDays[] = ['label' => trim($dayParts[$i]), 'items' => $items];
+                    }
+                }
+            }
+        @endphp
+
         <div class="mb-10">
             <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
                 <x-heroicon-o-information-circle class="w-5 h-5 text-[#0e7490]" /> عن هذه الرحلة
             </h2>
-            <div class="bg-gray-50 rounded-xl p-6 text-gray-700 leading-relaxed">
-                {{ $package->description }}
-            </div>
+
+            @if(count($itineraryDays))
+                <div class="space-y-4">
+                    @foreach($itineraryDays as $day)
+                        <div class="bg-gray-50 rounded-xl p-5">
+                            <h3 class="font-bold text-[#283575] mb-2">{{ $day['label'] }}</h3>
+                            <ul class="space-y-1.5">
+                                @foreach($day['items'] as $item)
+                                    <li class="text-gray-700 flex gap-2">
+                                        <span class="text-[#0e7490]">•</span>
+                                        <span>{{ $item }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="bg-gray-50 rounded-xl p-6 text-gray-700 leading-relaxed">
+                    {{ $package->description }}
+                </div>
+            @endif
         </div>
 
         @php($schedules = $package->upcomingSchedules())
