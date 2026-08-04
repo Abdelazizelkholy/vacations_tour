@@ -2,12 +2,12 @@
 
 <div class="relative group">
     <button type="button" onclick="scrollCategorySlider(-1)" aria-label="{{ __('السابق') }}"
-            class="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center rounded-full bg-white border border-gray-200 shadow-md hover:bg-[#F3EAD8] transition disabled:opacity-0 disabled:cursor-default"
+            class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center rounded-full bg-white border border-gray-200 shadow-md hover:bg-[#F3EAD8] transition cursor-pointer disabled:opacity-0 disabled:pointer-events-none disabled:cursor-default"
             id="categorySliderPrev">
         <x-heroicon-o-chevron-right class="w-5 h-5 text-[#A0522D]" />
     </button>
 
-    <div id="categorySliderTrack" class="flex flex-nowrap gap-3 sm:gap-4 overflow-x-auto pb-2 -mx-1 px-1 scroll-smooth snap-x snap-proximity" style="-webkit-overflow-scrolling: touch;">
+    <div id="categorySliderTrack" class="flex flex-nowrap gap-3 sm:gap-4 overflow-x-auto pb-2 px-1 sm:px-10 scroll-smooth snap-x snap-proximity" style="-webkit-overflow-scrolling: touch;">
         @foreach($categories as $category)
             <button type="button"
                     data-category-card="{{ $category->slug }}"
@@ -42,7 +42,7 @@
     </div>
 
     <button type="button" onclick="scrollCategorySlider(1)" aria-label="{{ __('التالي') }}"
-            class="hidden sm:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center rounded-full bg-white border border-gray-200 shadow-md hover:bg-[#F3EAD8] transition disabled:opacity-0 disabled:cursor-default"
+            class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center rounded-full bg-white border border-gray-200 shadow-md hover:bg-[#F3EAD8] transition cursor-pointer disabled:opacity-0 disabled:pointer-events-none disabled:cursor-default"
             id="categorySliderNext">
         <x-heroicon-o-chevron-left class="w-5 h-5 text-[#A0522D]" />
     </button>
@@ -55,7 +55,14 @@
         const nextBtn = document.getElementById('categorySliderNext');
 
         function updateArrows() {
-            const maxScroll = track.scrollWidth - track.clientWidth - 1;
+            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth - 4);
+
+            if (maxScroll <= 0) {
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+                return;
+            }
+
             const isRtl = document.documentElement.dir === 'rtl';
             const scrollStart = isRtl ? -maxScroll : 0;
             const scrollEnd = isRtl ? 0 : maxScroll;
