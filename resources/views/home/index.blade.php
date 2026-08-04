@@ -53,6 +53,8 @@
 
     <x-travel-memories :images="$memoryImages" />
 
+    <x-testimonials />
+
     <section class="bg-[#FAF6EC] py-20">
         <div class="max-w-7xl mx-auto px-6">
             <h2 class="text-3xl md:text-4xl font-black text-center mb-12">{{ __('لماذا تختارنا') }}</h2>
