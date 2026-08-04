@@ -13,21 +13,25 @@ class CategorySeeder extends Seeder
             [
                 'slug' => 'dahab',
                 'name' => ['ar' => 'دهب', 'en' => 'Dahab'],
+                'image' => 'packages/cat-dahab.jpg',
                 'description' => ['ar' => 'مدينة ساحلية هادئة على البحر الأحمر.', 'en' => 'A relaxed coastal town on the Red Sea.'],
             ],
             [
                 'slug' => 'ain-sokhna',
                 'name' => ['ar' => 'العين السخنة', 'en' => 'Ain Sokhna'],
+                'image' => 'packages/cat-ain-sokhna.jpg',
                 'description' => ['ar' => 'أقرب وجهة شاطئية للقاهرة.', 'en' => 'The closest beach destination to Cairo.'],
             ],
             [
                 'slug' => 'sharm',
                 'name' => ['ar' => 'شرم الشيخ', 'en' => 'Sharm El Sheikh'],
+                'image' => 'packages/cat-sharm.jpg',
                 'description' => ['ar' => 'الغوص والمنتجعات على ساحل سيناء.', 'en' => 'Diving and resorts on the Sinai coast.'],
             ],
             [
                 'slug' => 'siwa',
                 'name' => ['ar' => 'سيوة', 'en' => 'Siwa'],
+                'image' => 'packages/siwa-1.jpg',
                 'description' => ['ar' => 'واحة صحراوية بها عيون مياه طبيعية.', 'en' => 'A desert oasis with natural springs.'],
             ],
         ];

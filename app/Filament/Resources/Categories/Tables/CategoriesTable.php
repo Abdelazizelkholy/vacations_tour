@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Categories\Tables;
 
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -14,6 +15,8 @@ class CategoriesTable
     {
         return $table
             ->columns([
+                ImageColumn::make('image'),
+
                 TextColumn::make('name')
                     ->formatStateUsing(fn ($state) => t($state))
                     ->searchable()

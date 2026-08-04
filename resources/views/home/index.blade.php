@@ -7,9 +7,14 @@
     <x-hero />
 
     <section id="packages" class="max-w-7xl mx-auto px-6 py-20">
+
+        <div class="mb-10">
+            <x-category-slider :categories="$categories" />
+        </div>
+
         <div class="grid md:grid-cols-4 gap-8">
 
-            <x-category-section :categories="$categories" />
+            <x-category-section />
 
             <div class="md:col-span-3">
                 <h2 id="packagesHeading" class="text-3xl md:text-4xl font-black mb-8">{{ __('باقات مميزة') }}</h2>
@@ -113,10 +118,10 @@
 
             document.querySelectorAll('[data-category-card]').forEach((card) => {
                 const isActive = card.dataset.categoryCard === selectedCategory;
-                card.classList.toggle('border-[#A0522D]', isActive);
                 card.classList.toggle('ring-2', isActive);
-                card.classList.toggle('ring-[#A0522D]/30', isActive);
-                card.classList.toggle('bg-[#A0522D]/5', isActive);
+                card.classList.toggle('ring-[#A0522D]', isActive);
+                card.classList.toggle('ring-offset-2', isActive);
+                card.classList.toggle('bg-[#F3EAD8]', isActive);
             });
         }
 

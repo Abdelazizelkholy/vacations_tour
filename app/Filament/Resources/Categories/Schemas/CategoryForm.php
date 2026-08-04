@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categories\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -44,6 +45,11 @@ class CategoryForm
                 TextInput::make('slug')
                     ->required()
                     ->unique(ignoreRecord: true),
+
+                FileUpload::make('image')
+                    ->label('Category Image')
+                    ->image()
+                    ->helperText('Shown in the homepage category slider.'),
 
                 Toggle::make('is_active')
                     ->label('Visible on the public site')
