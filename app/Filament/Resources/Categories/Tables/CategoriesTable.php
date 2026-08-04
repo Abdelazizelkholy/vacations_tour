@@ -24,6 +24,15 @@ class CategoriesTable
 
                 TextColumn::make('slug'),
 
+                TextColumn::make('kind')
+                    ->label('Type')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => match ($state) {
+                        'featured' => 'Featured tile',
+                        'day_use' => 'Day Use tile',
+                        default => 'Category',
+                    }),
+
                 TextColumn::make('packages_count')
                     ->label('Packages')
                     ->counts('packages'),

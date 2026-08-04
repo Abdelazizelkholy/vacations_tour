@@ -12,8 +12,12 @@ class HomeController extends Controller
     {
         $categories = Category::query()
             ->active()
+            ->normal()
             ->orderBy('name')
             ->get();
+
+        $featuredCategory = Category::query()->active()->where('kind', Category::KIND_FEATURED)->first();
+        $dayUseCategory = Category::query()->active()->where('kind', Category::KIND_DAY_USE)->first();
 
         $packages = Package::query()
             ->with('category')
@@ -29,6 +33,6 @@ class HomeController extends Controller
             $memoryImages = collect(['packages/sea.jpg', 'packages/sea-2.jpg']);
         }
 
-        return view('home.index', compact('categories', 'packages', 'memoryImages'));
+        return view('home.index', compact('categories', 'featuredCategory', 'dayUseCategory', 'packages', 'memoryImages'));
     }
 }

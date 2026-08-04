@@ -9,9 +9,16 @@ class Category extends Model
 {
     use HasFactory;
 
+    public const KIND_NORMAL = 'normal';
+
+    public const KIND_FEATURED = 'featured';
+
+    public const KIND_DAY_USE = 'day_use';
+
     protected $fillable = [
         'name',
         'slug',
+        'kind',
         'image',
         'description',
         'is_active',
@@ -34,5 +41,14 @@ class Category extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Scope for real, filterable destination categories (excludes the
+     * "featured"/"day use" pseudo-category tiles used in the homepage slider).
+     */
+    public function scopeNormal($query)
+    {
+        return $query->where('kind', self::KIND_NORMAL);
     }
 }

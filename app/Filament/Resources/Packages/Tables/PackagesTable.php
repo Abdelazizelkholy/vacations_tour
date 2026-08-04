@@ -55,7 +55,7 @@ class PackagesTable
             ->filters([
                 SelectFilter::make('category_id')
                     ->label('Category')
-                    ->options(fn () => Category::query()->get()->mapWithKeys(fn (Category $category) => [$category->id => t($category->name)])),
+                    ->options(fn () => Category::query()->normal()->get()->mapWithKeys(fn (Category $category) => [$category->id => t($category->name)])),
 
                 TernaryFilter::make('is_featured'),
                 TernaryFilter::make('is_day_use'),

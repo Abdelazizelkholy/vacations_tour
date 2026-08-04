@@ -52,7 +52,7 @@ class Package extends Model
         'itinerary' => 'array',
         'accommodations' => 'array',
         'stars' => 'integer',
-        'rating' => 'decimal:1',
+        'rating' => 'integer',
         'review_count' => 'integer',
         'has_aqua_park' => 'boolean',
         'is_all_inclusive' => 'boolean',

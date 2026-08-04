@@ -24,7 +24,7 @@ class PackageForm
 
                 Select::make('category_id')
                     ->label('Category')
-                    ->relationship(name: 'category')
+                    ->relationship(name: 'category', modifyQueryUsing: fn ($query) => $query->normal())
                     ->getOptionLabelFromRecordUsing(fn (Category $record) => t($record->name))
                     ->searchable()
                     ->preload()
@@ -87,13 +87,16 @@ class PackageForm
                         5 => '5 ⭐⭐⭐⭐⭐',
                     ]),
 
-                TextInput::make('rating')
+                Select::make('rating')
                     ->label('Guest Rating (0-5)')
-                    ->numeric()
-                    ->step(0.1)
-                    ->minValue(0)
-                    ->maxValue(5)
-                    ->helperText('Shown on the package card, e.g. 4.2'),
+                    ->options([
+                        1 => '1',
+                        2 => '2',
+                        3 => '3',
+                        4 => '4',
+                        5 => '5',
+                    ])
+                    ->helperText('Shown on the package card next to the review count'),
 
                 TextInput::make('review_count')
                     ->label('Number of Reviews')

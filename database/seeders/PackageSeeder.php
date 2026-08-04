@@ -99,7 +99,7 @@ class PackageSeeder extends Seeder
                 ],
                 'is_featured' => true,
                 'stars' => 4,
-                'rating' => 4.6,
+                'rating' => 5,
                 'review_count' => 128,
                 'has_aqua_park' => false,
                 'is_all_inclusive' => true,

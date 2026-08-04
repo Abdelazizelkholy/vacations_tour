@@ -37,7 +37,26 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
-            Category::updateOrCreate(['slug' => $category['slug']], $category + ['is_active' => true]);
+            Category::updateOrCreate(['slug' => $category['slug']], $category + ['kind' => Category::KIND_NORMAL, 'is_active' => true]);
         }
+
+        Category::updateOrCreate(
+            ['slug' => 'featured'],
+            [
+                'kind' => Category::KIND_FEATURED,
+                'name' => ['ar' => 'باقات مميزة', 'en' => 'Featured Packages'],
+                'image' => 'packages/sea.jpg',
+                'is_active' => true,
+            ]
+        );
+
+        Category::updateOrCreate(
+            ['slug' => 'day-use'],
+            [
+                'kind' => Category::KIND_DAY_USE,
+                'name' => ['ar' => 'داي يوز', 'en' => 'Day Use'],
+                'is_active' => true,
+            ]
+        );
     }
 }

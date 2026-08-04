@@ -9,7 +9,7 @@
     <section id="packages" class="max-w-7xl mx-auto px-6 py-20">
 
         <div class="mb-10">
-            <x-category-slider :categories="$categories" />
+            <x-category-slider :categories="$categories" :featured-category="$featuredCategory" :day-use-category="$dayUseCategory" />
         </div>
 
         <h2 id="packagesHeading" class="text-3xl md:text-4xl font-black mb-6">{{ __('باقات مميزة') }}</h2>
@@ -98,8 +98,8 @@
         };
 
         const PACKAGES_PER_PAGE = 6;
-        const featuredHeading = @json(__('باقات مميزة'));
-        const dayUseHeading = @json('Day Use - '.__('الباقات'));
+        const featuredHeading = @json($featuredCategory ? t($featuredCategory->name) : __('باقات مميزة'));
+        const dayUseHeading = @json(($dayUseCategory ? t($dayUseCategory->name) : 'Day Use') . ' - ' . __('الباقات'));
         const pageIndicatorTemplate = @json(__('صفحة :current من :total'));
         const resultsCountTemplate = @json(__(':count باقة متاحة'));
 
