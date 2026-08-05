@@ -11,11 +11,12 @@ class PastTripSeeder extends Seeder
     {
         $trips = [
             [
+                'slug' => 'siwa-2026-04',
                 'destination' => ['ar' => 'سيوة', 'en' => 'Siwa'],
                 'trip_date' => '2026-04-10',
                 'participants_count' => 18,
                 'image' => 'packages/siwa-1.jpg',
-                'gallery' => ['packages/siwa-1.jpg', 'packages/siwa-2.jpg', 'packages/siwa-dakrour.jpg', 'packages/siwa-dunes.jpg'],
+                'gallery' => ['packages/siwa-2.jpg', 'packages/siwa-dakrour.jpg', 'packages/siwa-dunes.jpg'],
                 'tag' => ['ar' => 'الأكثر طلبًا', 'en' => 'Most Popular'],
                 'story' => [
                     'ar' => 'رحلة 4 أيام لواحة سيوة جمعت بين استكشاف قلعة شالي، سفاري في الصحراء الغربية، وليلة تحت النجوم قريب من العيون الطبيعية.',
@@ -24,6 +25,7 @@ class PastTripSeeder extends Seeder
                 'sort_order' => 1,
             ],
             [
+                'slug' => 'dahab-2026-03',
                 'destination' => ['ar' => 'دهب', 'en' => 'Dahab'],
                 'trip_date' => '2026-03-05',
                 'participants_count' => 12,
@@ -37,6 +39,7 @@ class PastTripSeeder extends Seeder
                 'sort_order' => 2,
             ],
             [
+                'slug' => 'sharm-el-sheikh-2026-01',
                 'destination' => ['ar' => 'شرم الشيخ', 'en' => 'Sharm El Sheikh'],
                 'trip_date' => '2026-01-20',
                 'participants_count' => 22,
@@ -53,7 +56,7 @@ class PastTripSeeder extends Seeder
 
         foreach ($trips as $trip) {
             PastTrip::updateOrCreate(
-                ['destination->ar' => $trip['destination']['ar'], 'trip_date' => $trip['trip_date']],
+                ['slug' => $trip['slug']],
                 $trip + ['is_active' => true]
             );
         }

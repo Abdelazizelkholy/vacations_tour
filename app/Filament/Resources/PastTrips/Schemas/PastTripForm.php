@@ -10,6 +10,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class PastTripForm
 {
@@ -41,7 +42,9 @@ class PastTripForm
                         Tab::make('English')
                             ->schema([
                                 TextInput::make('destination.en')
-                                    ->label('Destination (English)'),
+                                    ->label('Destination (English)')
+                                    ->live(onBlur: true)
+                                    ->afterStateUpdated(fn (?string $state, callable $set) => filled($state) ? $set('slug', Str::slug($state)) : null),
 
                                 TextInput::make('tag.en')
                                     ->label('Tag (English)')
@@ -53,6 +56,10 @@ class PastTripForm
                             ]),
 
                     ]),
+
+                TextInput::make('slug')
+                    ->required()
+                    ->unique(ignoreRecord: true),
 
                 DatePicker::make('trip_date')
                     ->label('Trip Date')
@@ -68,8 +75,9 @@ class PastTripForm
                     ->required(),
 
                 FileUpload::make('gallery')
-                    ->label('Gallery Photos')
-                    ->image()
+                    ->label('Gallery Photos & Videos')
+                    ->acceptedFileTypes(['image/*', 'video/*'])
+                    ->maxSize(512000)
                     ->multiple()
                     ->reorderable()
                     ->columnSpanFull(),

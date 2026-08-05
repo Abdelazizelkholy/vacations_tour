@@ -10,6 +10,7 @@ class PastTrip extends Model
     use HasFactory;
 
     protected $fillable = [
+        'slug',
         'destination',
         'trip_date',
         'participants_count',

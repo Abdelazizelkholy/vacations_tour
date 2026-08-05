@@ -111,6 +111,7 @@ class PackageForm
                 FileUpload::make('gallery')
                     ->label('Gallery Images & Videos')
                     ->acceptedFileTypes(['image/*', 'video/*'])
+                    ->maxSize(512000)
                     ->multiple()
                     ->reorderable()
                     ->columnSpanFull(),
