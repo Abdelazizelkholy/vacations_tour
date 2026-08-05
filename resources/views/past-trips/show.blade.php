@@ -90,8 +90,13 @@
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
                     <x-heroicon-o-book-open class="w-5 h-5 text-[#0071C2]" /> {{ __('قصة الرحلة') }}
                 </h2>
-                <div class="bg-[#F2F4F7] rounded-xl p-6 text-gray-700 leading-relaxed">
-                    {{ t($pastTrip->story) }}
+                <div class="bg-[#F2F4F7] rounded-xl p-6 space-y-5">
+                    @foreach(preg_split('/\s*-{2,}\s*/', trim(t($pastTrip->story))) as $paragraph)
+                        @continue(trim($paragraph) === '')
+                        <p class="text-gray-700 leading-relaxed pb-5 border-b border-gray-300 last:border-b-0 last:pb-0">
+                            {{ trim($paragraph) }}
+                        </p>
+                    @endforeach
                 </div>
             </div>
         @endif
