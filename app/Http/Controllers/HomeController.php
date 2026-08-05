@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Package;
+use App\Models\PastTrip;
 use App\Models\Testimonial;
 use Illuminate\Support\Facades\Storage;
 
@@ -39,6 +40,11 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return view('home.index', compact('categories', 'featuredCategory', 'dayUseCategory', 'packages', 'memoryImages', 'testimonials'));
+        $pastTrips = PastTrip::query()
+            ->active()
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('home.index', compact('categories', 'featuredCategory', 'dayUseCategory', 'packages', 'memoryImages', 'testimonials', 'pastTrips'));
     }
 }

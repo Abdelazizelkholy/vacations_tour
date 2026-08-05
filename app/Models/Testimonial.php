@@ -9,16 +9,24 @@ class Testimonial extends Model
 {
     use HasFactory;
 
+    public const CATEGORY_HOTEL = 'hotel';
+
+    public const CATEGORY_GROUP_TRIP = 'group_trip';
+
     protected $fillable = [
         'name',
         'photo',
         'review',
+        'rating',
+        'category',
+        'source_url',
         'sort_order',
         'is_active',
     ];
 
     protected $casts = [
         'review' => 'array',
+        'rating' => 'integer',
         'is_active' => 'boolean',
     ];
 

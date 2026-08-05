@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             PackageSeeder::class,
             TestimonialSeeder::class,
+            PastTripSeeder::class,
         ]);
     }
 }

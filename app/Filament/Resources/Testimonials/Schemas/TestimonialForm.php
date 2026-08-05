@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Testimonials\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -46,6 +47,30 @@ class TestimonialForm
                             ]),
 
                     ]),
+
+                Select::make('rating')
+                    ->label('Star Rating')
+                    ->options([
+                        5 => '5',
+                        4 => '4',
+                        3 => '3',
+                        2 => '2',
+                        1 => '1',
+                    ]),
+
+                Select::make('category')
+                    ->label('Review Type')
+                    ->options([
+                        'hotel' => 'Hotel Review',
+                        'group_trip' => 'Group Trip Review',
+                    ])
+                    ->helperText('Optional. Used to group reviews on the public site.'),
+
+                TextInput::make('source_url')
+                    ->label('Review Source Link')
+                    ->url()
+                    ->placeholder('https://www.google.com/maps/.../reviews')
+                    ->helperText('Optional. Link to the original Google/Facebook review.'),
 
                 TextInput::make('sort_order')
                     ->label('Display Order')

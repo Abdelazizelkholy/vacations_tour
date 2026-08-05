@@ -71,6 +71,7 @@
     "غرفة": "Room",
     "فريقنا جاهز لمساعدتك قبل وأثناء رحلتك.": "Our team is ready to help you before and during your trip.",
     "كل": "Every",
+    "الكل": "All",
     "كل الأسعار": "All Prices",
     "كل التصنيفات": "All Ratings",
     "لا توجد باقات تطابق البحث الحالي.": "No packages match the current search.",
@@ -101,5 +102,13 @@
     "أي تفاصيل إضافية حابب تقولهالنا؟ (اختياري)": "Any extra details you'd like to share? (optional)",
     "هل لديك أسئلة عن باقاتنا أو تحتاج رحلة مخصصة؟ أرسل لنا رسالة!": "Have questions about our packages or need a custom trip? Send us a message!",
     "يبدأ من": "Starting from",
-    "يتم اضافة :price جنيه للفرد في الليلة": "Add :price EGP per person / night"
+    "يتم اضافة :price جنيه للفرد في الليلة": "Add :price EGP per person / night",
+    "تقييمات الفنادق": "Hotel Reviews",
+    "تقييمات الرحلات الجماعية": "Group Trip Reviews",
+    "عرض المصدر": "View Source",
+    ":percent% من عملائنا قيّمونا 5 نجوم": ":percent% of our customers rated us 5 stars",
+    "رحلات سابقة": "Past Trips",
+    "لحظات حقيقية من رحلات سافرها عملاؤنا بالفعل": "Real moments from trips our customers have actually taken",
+    ":count مسافر شارك في الرحلة": ":count travelers joined this trip",
+    "لا توجد رحلات لهذه الوجهة.": "No trips for this destination."
 }

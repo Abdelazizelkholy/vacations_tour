@@ -29,6 +29,17 @@ class TestimonialsTable
                     ->formatStateUsing(fn ($state) => t($state))
                     ->limit(60),
 
+                TextColumn::make('rating')
+                    ->formatStateUsing(fn (?int $state) => $state ? str_repeat('⭐', $state) : '—'),
+
+                TextColumn::make('category')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state) => match ($state) {
+                        'hotel' => 'Hotel',
+                        'group_trip' => 'Group Trip',
+                        default => '—',
+                    }),
+
                 TextColumn::make('sort_order')
                     ->label('Order')
                     ->sortable(),
