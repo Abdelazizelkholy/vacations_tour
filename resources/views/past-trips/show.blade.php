@@ -65,19 +65,19 @@
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
                     <x-heroicon-o-camera class="w-5 h-5 text-[#0071C2]" /> {{ __('معرض الصور') }}
                 </h2>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="flex flex-nowrap gap-4 overflow-x-auto pb-2 snap-x snap-proximity" style="-webkit-overflow-scrolling: touch;">
                     @foreach($images as $i => $path)
                         <button type="button" onclick="goToSlide({{ $i }})"
-                                class="relative rounded-xl overflow-hidden border-2 border-transparent hover:border-[#0071C2] transition">
+                                class="relative shrink-0 w-40 h-28 snap-start rounded-xl overflow-hidden shadow-sm border-2 border-transparent hover:border-[#0071C2] transition">
                             @if($isVideo($path))
-                                <video class="h-24 w-full object-cover" muted preload="metadata">
+                                <video class="w-full h-full object-cover" muted preload="metadata">
                                     <source src="{{ Storage::url($path) }}">
                                 </video>
-                                <span class="absolute inset-0 flex items-center justify-center bg-black/20">
-                                    <x-heroicon-s-play class="w-6 h-6 text-white" />
+                                <span class="absolute inset-0 flex items-center justify-center bg-black/30">
+                                    <x-heroicon-s-play class="w-8 h-8 text-white" />
                                 </span>
                             @else
-                                <img src="{{ Storage::url($path) }}" alt="{{ t($pastTrip->destination) }}" class="h-24 w-full object-cover">
+                                <img src="{{ Storage::url($path) }}" alt="{{ t($pastTrip->destination) }}" class="w-full h-full object-cover">
                             @endif
                         </button>
                     @endforeach
