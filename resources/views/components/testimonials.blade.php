@@ -48,15 +48,21 @@
                     @foreach($testimonials as $testimonial)
                         <div data-testimonial-category="{{ $testimonial->category }}"
                              class="testimonial-card shrink-0 w-80 snap-start bg-white rounded-2xl shadow-sm p-6 flex flex-col">
-                            <div class="w-16 h-16 rounded-full overflow-hidden bg-gray-100 mb-4">
-                                @if($testimonial->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($testimonial->photo))
-                                    <img src="{{ Storage::url($testimonial->photo) }}" alt="{{ $testimonial->name }}" class="w-full h-full object-cover">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center text-gray-300">
-                                        <x-heroicon-o-user class="w-8 h-8" />
-                                    </div>
-                                @endif
-                            </div>
+                            @if($testimonial->video && \Illuminate\Support\Facades\Storage::disk('public')->exists($testimonial->video))
+                                <video controls preload="metadata" class="w-full h-40 rounded-lg object-cover bg-black mb-4">
+                                    <source src="{{ Storage::url($testimonial->video) }}">
+                                </video>
+                            @else
+                                <div class="w-16 h-16 rounded-full overflow-hidden bg-gray-100 mb-4">
+                                    @if($testimonial->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($testimonial->photo))
+                                        <img src="{{ Storage::url($testimonial->photo) }}" alt="{{ $testimonial->name }}" class="w-full h-full object-cover">
+                                    @else
+                                        <div class="w-full h-full flex items-center justify-center text-gray-300">
+                                            <x-heroicon-o-user class="w-8 h-8" />
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
 
                             @if($testimonial->rating)
                                 <div class="flex items-center gap-1 text-amber-400 mb-2">

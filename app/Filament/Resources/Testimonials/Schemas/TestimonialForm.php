@@ -25,7 +25,13 @@ class TestimonialForm
                 FileUpload::make('photo')
                     ->label('Photo')
                     ->image()
-                    ->helperText('Optional. Falls back to a generic avatar icon when left empty.'),
+                    ->helperText('Optional. Falls back to a generic avatar icon when left empty. Ignored if a video is uploaded below.'),
+
+                FileUpload::make('video')
+                    ->label('Video Testimonial')
+                    ->acceptedFileTypes(['video/*'])
+                    ->maxSize(512000)
+                    ->helperText('Optional. If set, the card shows this video instead of the photo.'),
 
                 Tabs::make('Translations')
                     ->columnSpanFull()

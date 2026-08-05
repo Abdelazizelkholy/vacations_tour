@@ -97,6 +97,8 @@
         @endif
     </section>
 
+    <x-testimonials :testimonials="$testimonials" />
+
     <script>
         let currentSlide = 0;
         const detailSlides = document.querySelectorAll('.detail-slide');

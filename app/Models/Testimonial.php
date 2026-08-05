@@ -16,6 +16,7 @@ class Testimonial extends Model
     protected $fillable = [
         'name',
         'photo',
+        'video',
         'review',
         'rating',
         'category',
