@@ -203,6 +203,27 @@
             </div>
         @endif
 
+        <div class="mb-10">
+            <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
+                <x-heroicon-o-credit-card class="w-5 h-5 text-[#0071C2]" /> {{ __('طرق الدفع') }}
+            </h2>
+            <div class="bg-[#FFFFFF] rounded-xl p-6 grid sm:grid-cols-3 gap-4">
+                @foreach($paymentMethods as $i => $method)
+                    <div class="flex items-center gap-3 border border-gray-100 rounded-xl p-4">
+                        <x-dynamic-component :component="$method['icon']" class="w-6 h-6 text-[#0071C2] shrink-0" />
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs text-gray-400">{{ $method['label'] }}</div>
+                            <div class="font-bold text-gray-800 truncate" id="paymentValue{{ $i }}">{{ $method['value'] }}</div>
+                        </div>
+                        <button type="button" onclick="copyPaymentValue({{ $i }})" title="{{ __('نسخ') }}"
+                                class="shrink-0 text-gray-400 hover:text-[#0071C2] transition">
+                            <x-heroicon-o-clipboard id="paymentIcon{{ $i }}" class="w-5 h-5" />
+                        </button>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
         <div class="border-t pt-8 flex flex-wrap justify-between items-center gap-4">
             <div>
                 <div class="text-3xl font-black text-[#0071C2]">{{ number_format($package->price) }} EGP</div>
@@ -228,6 +249,16 @@
 
         function changeSlide(delta) {
             goToSlide((currentSlide + delta + detailSlides.length) % detailSlides.length);
+        }
+
+        function copyPaymentValue(index) {
+            const valueEl = document.getElementById('paymentValue' + index);
+            const iconEl = document.getElementById('paymentIcon' + index);
+
+            navigator.clipboard.writeText(valueEl.textContent.trim()).then(() => {
+                iconEl.classList.add('text-emerald-600');
+                setTimeout(() => iconEl.classList.remove('text-emerald-600'), 1500);
+            });
         }
 
         function switchTab(group, index) {
