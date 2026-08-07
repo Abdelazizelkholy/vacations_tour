@@ -229,14 +229,12 @@
                 <div class="text-3xl font-black text-[#0071C2]">{{ number_format($package->price) }} EGP</div>
                 <div class="text-xs text-gray-500">{{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</div>
             </div>
-            <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes(t($package->title)) }}', {{ Illuminate\Support\Js::from($package->room_types ?? []) }}, {{ $package->price }}, {{ Illuminate\Support\Js::from($package->child_pricing_tiers ?? []) }}, {{ Illuminate\Support\Js::from(t($package->child_policy_note)) }})"
-                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold transition">
+            <a href="{{ route('bookings.create', $package) }}"
+               class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold transition">
                 {{ __('احجز الآن') }}
-            </button>
+            </a>
         </div>
     </section>
-
-    <x-booking-modal />
 
     <script>
         let currentSlide = 0;

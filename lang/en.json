@@ -116,5 +116,18 @@
     "نسخ": "Copy",
     "عمر الطفل": "Child's age",
     "السن": "Age",
-    "الإجمالي التقديري": "Estimated Total"
+    "الإجمالي التقديري": "Estimated Total",
+    "اختياري": "Optional",
+    "لإرسال إيصال الدفع لو دفعت أونلاين": "To send you a payment receipt if you pay online",
+    "ادفع أونلاين الآن": "Pay Online Now",
+    "اختياري — تقدر برضه تدفع لاحقًا عن طريق التحويل البنكي": "Optional — you can also pay later via bank transfer",
+    "نتيجة الدفع": "Payment Result",
+    "تم الدفع بنجاح!": "Payment Successful!",
+    "شكرًا لك، تم استلام دفعتك وسيتواصل معك فريقنا قريبًا لتأكيد الحجز.": "Thank you, we've received your payment and our team will contact you shortly to confirm your booking.",
+    "لم تكتمل عملية الدفع": "Payment Not Completed",
+    "حدث خطأ أثناء الدفع، ممكن تحاول تاني أو تتواصل معنا وهنساعدك تكمل الحجز.": "Something went wrong with the payment. You can try again or contact us and we'll help you complete the booking.",
+    "جاري تأكيد الدفع": "Confirming Payment",
+    "استلمنا طلبك وبنتأكد من عملية الدفع، هيوصلك تأكيد قريبًا.": "We've received your request and are confirming the payment — you'll get a confirmation shortly.",
+    "ليالي": "nights",
+    "سعر الفرد": "price per person"
 }

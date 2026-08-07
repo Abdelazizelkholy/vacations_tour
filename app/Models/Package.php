@@ -22,6 +22,7 @@ class Package extends Model
         'gallery',
         'price',
         'price_type',
+        'nights',
         'child_pricing_tiers',
         'child_policy_note',
         'duration_text',
@@ -43,6 +44,7 @@ class Package extends Model
 
     protected $casts = [
         'price' => 'decimal:2',
+        'nights' => 'integer',
         'is_featured' => 'boolean',
         'title' => 'array',
         'destination' => 'array',
@@ -94,15 +96,33 @@ class Package extends Model
 
 
     /**
-     * The per-adult rate for a given room type: the base package price plus
-     * that room type's extra_price add-on (0 if the room type isn't found).
+     * The base rate for a given room type: the package price plus that room
+     * type's extra_price add-on (0 if the room type isn't found). This is the
+     * per-night rate when price_type is per_night, or the flat per-person
+     * price otherwise — before multiplying by nights.
      */
-    public function adultPriceForRoomType(?string $roomTypeName): float
+    public function nightlyRateForRoomType(?string $roomTypeName): float
     {
         $extraPrice = collect($this->room_types ?? [])
             ->first(fn ($room) => t($room['name'] ?? null) === $roomTypeName)['extra_price'] ?? 0;
 
         return (float) $this->price + (float) $extraPrice;
+    }
+
+    /**
+     * The final per-adult price for a given room type: the nightly rate
+     * multiplied by the package's number of nights when price_type is
+     * per_night, or the flat rate as-is when it's per_person.
+     */
+    public function adultPriceForRoomType(?string $roomTypeName): float
+    {
+        $rate = $this->nightlyRateForRoomType($roomTypeName);
+
+        if ($this->price_type === 'per_night') {
+            return $rate * max(1, (int) $this->nights);
+        }
+
+        return $rate;
     }
 
     /**

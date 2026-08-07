@@ -72,9 +72,9 @@
             </div>
         </div>
 
-        <button onclick="openBookingModal({{ $package->id }}, '{{ addslashes(t($package->title)) }}', {{ Illuminate\Support\Js::from($package->room_types ?? []) }}, {{ $package->price }}, {{ Illuminate\Support\Js::from($package->child_pricing_tiers ?? []) }}, {{ Illuminate\Support\Js::from(t($package->child_policy_note)) }})"
-                class="w-full bg-black hover:bg-gray-800 text-white px-3 py-2.5 rounded-xl font-bold text-sm transition">
+        <a href="{{ route('bookings.create', $package) }}"
+           class="block w-full text-center bg-black hover:bg-gray-800 text-white px-3 py-2.5 rounded-xl font-bold text-sm transition">
             {{ __('احجز') }}
-        </button>
+        </a>
     </div>
 </div>

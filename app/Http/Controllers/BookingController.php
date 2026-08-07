@@ -29,6 +29,9 @@ class BookingController extends Controller
                 'message' => __('تم استلام طلب حجزك لـ :title بنجاح! سنتواصل معك قريبًا.', [
                     'title' => t($booking->package->title),
                 ]),
+                'booking_id' => $booking->id,
+                'estimated_total' => $booking->estimated_total,
+                'pay_url' => $booking->estimated_total > 0 ? route('payments.initiate', $booking) : null,
             ]);
         }
 

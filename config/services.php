@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'paymob' => [
+        'api_key' => env('PAYMOB_API_KEY'),
+        'public_key' => env('PAYMOB_PUBLIC_KEY'),
+        'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
+        'integration_id_card' => env('PAYMOB_INTEGRATION_ID_CARD'),
+        'integration_id_wallet' => env('PAYMOB_INTEGRATION_ID_WALLET'),
+        'currency' => env('PAYMOB_CURRENCY', 'EGP'),
+        'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com'),
+    ],
+
 ];

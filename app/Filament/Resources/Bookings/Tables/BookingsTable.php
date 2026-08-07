@@ -41,6 +41,16 @@ class BookingsTable
                 TextColumn::make('status')
                     ->badge(),
 
+                TextColumn::make('payment_status')
+                    ->label('Payment')
+                    ->badge()
+                    ->color(fn (string $state) => match ($state) {
+                        'paid' => 'success',
+                        'failed' => 'danger',
+                        'pending' => 'warning',
+                        default => 'gray',
+                    }),
+
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable(),
@@ -54,6 +64,15 @@ class BookingsTable
                         'contacted' => 'Contacted',
                         'confirmed' => 'Confirmed',
                         'cancelled' => 'Cancelled',
+                    ]),
+
+                SelectFilter::make('payment_status')
+                    ->label('Payment')
+                    ->options([
+                        'unpaid' => 'Unpaid',
+                        'pending' => 'Pending',
+                        'paid' => 'Paid',
+                        'failed' => 'Failed',
                     ]),
             ])
             ->recordActions([

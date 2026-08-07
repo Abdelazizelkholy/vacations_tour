@@ -28,6 +28,9 @@ class BookingForm
                     ->tel()
                     ->disabled(),
 
+                TextInput::make('email')
+                    ->disabled(),
+
                 TextInput::make('room_type')
                     ->label('Requested Room Type')
                     ->disabled(),
@@ -56,6 +59,10 @@ class BookingForm
 
                 TextInput::make('estimated_total')
                     ->label('Estimated Total (EGP)')
+                    ->disabled(),
+
+                TextInput::make('payment_status')
+                    ->label('Online Payment Status')
                     ->disabled(),
 
                 Textarea::make('notes')

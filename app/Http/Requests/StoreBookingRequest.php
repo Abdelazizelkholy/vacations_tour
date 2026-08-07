@@ -17,6 +17,7 @@ class StoreBookingRequest extends FormRequest
             'package_id'      => ['required', 'integer', 'exists:packages,id'],
             'customer_name'   => ['required', 'string', 'min:2', 'max:255'],
             'phone_number'    => ['required', 'string', 'regex:/^([0-9\s\-\+\(\)]*)$/', 'min:8', 'max:20'],
+            'email'           => ['nullable', 'email', 'max:255'],
             'room_type'       => ['nullable', 'string', 'max:255'],
             'trip_date'       => ['nullable', 'date'],
             'rooms_count'     => ['nullable', 'integer', 'min:1', 'max:20'],

@@ -98,8 +98,6 @@
         </div>
     </section>
 
-    <x-booking-modal />
-
     <script>
         const categoryNames = {
             @foreach($categories as $category)
