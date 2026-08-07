@@ -141,8 +141,8 @@ class PackageForm
                     ->numeric()
                     ->minValue(1)
                     ->default(1)
-                    ->visible(fn (callable $get) => $get('price_type') === 'per_night')
-                    ->helperText('The price is multiplied by this many nights when calculating a booking total.'),
+                    ->required()
+                    ->helperText('Used to calculate room upgrade costs (charged per night, once per booking). Also multiplies the base price when Price Type is "Per Night".'),
 
                 Repeater::make('child_pricing_tiers')
                     ->label('Child Pricing Policy')

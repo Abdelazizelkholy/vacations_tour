@@ -96,33 +96,33 @@ class Package extends Model
 
 
     /**
-     * The base rate for a given room type: the package price plus that room
-     * type's extra_price add-on (0 if the room type isn't found). This is the
-     * per-night rate when price_type is per_night, or the flat per-person
-     * price otherwise — before multiplying by nights.
+     * The base per-adult price for the whole trip (room upgrades excluded):
+     * the package price, multiplied by nights when price_type is per_night,
+     * or the flat per-person price as-is otherwise.
      */
-    public function nightlyRateForRoomType(?string $roomTypeName): float
+    public function adultBasePrice(): float
+    {
+        $price = (float) $this->price;
+
+        if ($this->price_type === 'per_night') {
+            return $price * max(1, (int) $this->nights);
+        }
+
+        return $price;
+    }
+
+    /**
+     * The total room-upgrade surcharge for the given room type: its
+     * extra_price is a per-night rate for the room itself, multiplied by the
+     * package's number of nights, charged once for the whole booking —
+     * not per adult (0 if the room type isn't found).
+     */
+    public function roomUpgradeCost(?string $roomTypeName): float
     {
         $extraPrice = collect($this->room_types ?? [])
             ->first(fn ($room) => t($room['name'] ?? null) === $roomTypeName)['extra_price'] ?? 0;
 
-        return (float) $this->price + (float) $extraPrice;
-    }
-
-    /**
-     * The final per-adult price for a given room type: the nightly rate
-     * multiplied by the package's number of nights when price_type is
-     * per_night, or the flat rate as-is when it's per_person.
-     */
-    public function adultPriceForRoomType(?string $roomTypeName): float
-    {
-        $rate = $this->nightlyRateForRoomType($roomTypeName);
-
-        if ($this->price_type === 'per_night') {
-            return $rate * max(1, (int) $this->nights);
-        }
-
-        return $rate;
+        return (float) $extraPrice * max(1, (int) $this->nights);
     }
 
     /**
@@ -149,17 +149,19 @@ class Package extends Model
     }
 
     /**
-     * Estimated total for a booking: adults at the full room rate, plus each
-     * child priced individually via childPriceFor().
+     * Estimated total for a booking: adults at the base per-person price,
+     * plus the room upgrade charged once for the whole stay (not per adult),
+     * plus each child priced individually via childPriceFor().
      */
     public function estimateTotal(int $adults, array $childrenAges, ?string $roomTypeName): float
     {
-        $adultPrice = $this->adultPriceForRoomType($roomTypeName);
+        $adultPrice = $this->adultBasePrice();
+        $roomUpgrade = $this->roomUpgradeCost($roomTypeName);
 
         $childrenTotal = collect($childrenAges)
             ->sum(fn ($age) => $this->childPriceFor((int) $age, $adultPrice));
 
-        return round(($adults * $adultPrice) + $childrenTotal, 2);
+        return round(($adults * $adultPrice) + $roomUpgrade + $childrenTotal, 2);
     }
 
     public function bookings(): HasMany

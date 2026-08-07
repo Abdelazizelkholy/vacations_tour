@@ -28,7 +28,7 @@
                                 <option value="{{ t($room['name'] ?? null) }}" data-extra-price="{{ $room['extra_price'] ?? 0 }}">
                                     {{ t($room['name'] ?? null) }}
                                     @if(($room['extra_price'] ?? 0) > 0)
-                                        (+{{ number_format($room['extra_price']) }} جنيه {{ $package->price_type === 'per_night' ? __('لليلة') : __('للفرد') }})
+                                        (+{{ number_format($room['extra_price']) }} {{ __('جنيه لليلة') }})
                                     @endif
                                 </option>
                             @endforeach
@@ -113,6 +113,7 @@
         const childAgeLabel = @json(__('عمر الطفل'));
         const nightsUnitLabel = @json(__('ليالي'));
         const perAdultLabel = @json(__('سعر الفرد'));
+        const roomUpgradeLabel = @json(__('ترقية الغرفة'));
 
         const guests = (typeof guestsSelection !== 'undefined' && guestsSelection) ? guestsSelection : null;
         document.getElementById('modal_adults_count').value = guests ? guests.adults : 2;
@@ -128,16 +129,18 @@
             alertBox.classList.add(isError ? 'bg-red-100' : 'bg-emerald-100', isError ? 'text-red-700' : 'text-emerald-700');
         }
 
-        function nightlyRate() {
-            const roomTypeSelect = document.getElementById('modal_room_type');
-            const selectedOption = roomTypeSelect ? roomTypeSelect.options[roomTypeSelect.selectedIndex] : null;
-            const extra = selectedOption ? parseFloat(selectedOption.dataset.extraPrice || 0) : 0;
-            return currentPackagePrice + extra;
+        function adultBasePrice() {
+            return currentPriceType === 'per_night' ? currentPackagePrice * currentPackageNights : currentPackagePrice;
         }
 
-        function currentAdultPrice() {
-            const rate = nightlyRate();
-            return currentPriceType === 'per_night' ? rate * currentPackageNights : rate;
+        function selectedRoomExtraPrice() {
+            const roomTypeSelect = document.getElementById('modal_room_type');
+            const selectedOption = roomTypeSelect ? roomTypeSelect.options[roomTypeSelect.selectedIndex] : null;
+            return selectedOption ? parseFloat(selectedOption.dataset.extraPrice || 0) : 0;
+        }
+
+        function roomUpgradeCost() {
+            return selectedRoomExtraPrice() * currentPackageNights;
         }
 
         function childPriceForAge(age, adultPrice) {
@@ -178,15 +181,18 @@
 
         function updateEstimatedTotal() {
             const adults = parseInt(document.getElementById('modal_adults_count').value || '0', 10);
-            const rate = nightlyRate();
-            const adultPrice = currentAdultPrice();
+            const adultPrice = adultBasePrice();
+            const roomExtra = selectedRoomExtraPrice();
+            const roomUpgrade = roomUpgradeCost();
 
-            const breakdownEl = document.getElementById('priceBreakdown');
+            const breakdownLines = [];
             if (currentPriceType === 'per_night') {
-                breakdownEl.textContent = `${rate.toLocaleString()} EGP × ${currentPackageNights} ${nightsUnitLabel} = ${adultPrice.toLocaleString()} EGP (${perAdultLabel})`;
-            } else {
-                breakdownEl.textContent = '';
+                breakdownLines.push(`${currentPackagePrice.toLocaleString()} EGP × ${currentPackageNights} ${nightsUnitLabel} = ${adultPrice.toLocaleString()} EGP (${perAdultLabel})`);
             }
+            if (roomExtra > 0) {
+                breakdownLines.push(`${roomExtra.toLocaleString()} EGP × ${currentPackageNights} ${nightsUnitLabel} = ${roomUpgrade.toLocaleString()} EGP (${roomUpgradeLabel})`);
+            }
+            document.getElementById('priceBreakdown').textContent = breakdownLines.join(' — ');
 
             let childrenTotal = 0;
             document.querySelectorAll('.child-age-input').forEach((input) => {
@@ -194,7 +200,7 @@
                 if (!isNaN(age)) childrenTotal += childPriceForAge(age, adultPrice);
             });
 
-            const total = (adults * adultPrice) + childrenTotal;
+            const total = (adults * adultPrice) + roomUpgrade + childrenTotal;
             document.getElementById('estimatedTotalValue').textContent = total.toLocaleString() + ' EGP';
         }
 

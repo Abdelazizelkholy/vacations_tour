@@ -22,6 +22,7 @@ class PackageSeeder extends Seeder
                 'gallery' => ['packages/siwa-1.jpg', 'packages/siwa-2.jpg'],
                 'price' => 5200,
                 'price_type' => 'per_person',
+                'nights' => 3,
                 'duration_text' => ['ar' => '4 أيام / 3 ليالي', 'en' => '4 Days / 3 Nights'],
                 'schedules' => [
                     ['day' => 'thursday', 'duration_text' => ['ar' => '4 أيام / 3 ليالي', 'en' => '4 Days / 3 Nights']],
