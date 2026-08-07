@@ -53,8 +53,8 @@ class PaymobService
             $config['integration_id_wallet'],
         ]));
 
-        if (empty($config['api_key']) || empty($config['public_key']) || empty($integrationIds)) {
-            throw new RuntimeException('Paymob is not configured. Set PAYMOB_API_KEY, PAYMOB_PUBLIC_KEY and at least one integration ID in .env.');
+        if (empty($config['secret_key']) || empty($config['public_key']) || empty($integrationIds)) {
+            throw new RuntimeException('Paymob is not configured. Set PAYMOB_SECRET_KEY, PAYMOB_PUBLIC_KEY and at least one integration ID in .env.');
         }
 
         $amountCents = (int) round(((float) $booking->estimated_total) * 100);
@@ -88,7 +88,9 @@ class PaymobService
             'redirection_url' => route('payments.return', $booking),
         ];
 
-        $response = Http::withToken($config['api_key'])
+        // Paymob's Intention API expects "Authorization: Token <secret_key>",
+        // not the "Bearer" prefix Http::withToken() uses by default.
+        $response = Http::withToken($config['secret_key'], 'Token')
             ->acceptJson()
             ->post($config['base_url'] . '/v1/intention/', $payload);
 
