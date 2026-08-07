@@ -151,8 +151,8 @@
     }
 
     function childPriceForAge(age, adultPrice) {
-        const tiers = [...currentChildPricingTiers].sort((a, b) => parseInt(a.max_age, 10) - parseInt(b.max_age, 10));
-        const tier = tiers.find((t) => age <= parseInt(t.max_age, 10));
+        const tiers = [...currentChildPricingTiers].sort((a, b) => parseFloat(a.max_age) - parseFloat(b.max_age));
+        const tier = tiers.find((t) => age <= parseFloat(t.max_age));
 
         if (!tier) return adultPrice;
 

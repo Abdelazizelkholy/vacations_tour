@@ -142,6 +142,9 @@ class PackageForm
                         TextInput::make('max_age')
                             ->label('Up To Age')
                             ->numeric()
+                            ->step(0.01)
+                            ->minValue(0)
+                            ->helperText('Use decimals for an exclusive cutoff, e.g. 5.99 so age 6 falls into the next tier instead of this one.')
                             ->required(),
 
                         Select::make('charge_type')
@@ -158,7 +161,18 @@ class PackageForm
                         TextInput::make('charge_value')
                             ->label('Value')
                             ->numeric()
+                            ->minValue(0)
                             ->default(0)
+                            ->suffix(fn (callable $get) => match ($get('charge_type')) {
+                                'percentage' => '%',
+                                'fixed' => 'EGP',
+                                default => null,
+                            })
+                            ->helperText(fn (callable $get) => match ($get('charge_type')) {
+                                'percentage' => 'e.g. 50 = half the adult price, 100 = full price',
+                                'fixed' => 'Flat amount the child pays, regardless of the adult price',
+                                default => null,
+                            })
                             ->visible(fn (callable $get) => $get('charge_type') !== 'free'),
                     ])
                     ->columns(3)

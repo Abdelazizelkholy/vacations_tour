@@ -112,9 +112,9 @@ class Package extends Model
      */
     public function childPriceFor(int $age, float $adultPrice): float
     {
-        $tiers = collect($this->child_pricing_tiers ?? [])->sortBy('max_age');
+        $tiers = collect($this->child_pricing_tiers ?? [])->sortBy(fn ($tier) => (float) $tier['max_age']);
 
-        $tier = $tiers->first(fn ($tier) => $age <= (int) $tier['max_age']);
+        $tier = $tiers->first(fn ($tier) => $age <= (float) $tier['max_age']);
 
         if (! $tier) {
             return $adultPrice;
