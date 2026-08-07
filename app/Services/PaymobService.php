@@ -49,8 +49,8 @@ class PaymobService
         $config = config('services.paymob');
 
         $integrationIds = array_values(array_filter([
-            $config['integration_id_card'],
-            $config['integration_id_wallet'],
+            $config['integration_id_card'] ? (int) $config['integration_id_card'] : null,
+            $config['integration_id_wallet'] ? (int) $config['integration_id_wallet'] : null,
         ]));
 
         if (empty($config['secret_key']) || empty($config['public_key']) || empty($integrationIds)) {
@@ -101,7 +101,13 @@ class PaymobService
                 'body' => $response->body(),
             ]);
 
-            throw new RuntimeException('Could not start the Paymob payment.');
+            $detail = $response->json('message') ?? $response->json('detail') ?? $response->body();
+
+            throw new RuntimeException(sprintf(
+                'Could not start the Paymob payment (HTTP %d): %s',
+                $response->status(),
+                Str::limit((string) $detail, 300)
+            ));
         }
 
         $clientSecret = $response->json('client_secret');
