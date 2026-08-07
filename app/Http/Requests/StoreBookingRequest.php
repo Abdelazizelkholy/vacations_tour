@@ -22,6 +22,8 @@ class StoreBookingRequest extends FormRequest
             'rooms_count'     => ['nullable', 'integer', 'min:1', 'max:20'],
             'adults_count'    => ['nullable', 'integer', 'min:0', 'max:50'],
             'children_count'  => ['nullable', 'integer', 'min:0', 'max:50'],
+            'children_ages'   => ['nullable', 'array', 'max:50'],
+            'children_ages.*' => ['integer', 'min:0', 'max:17'],
             'notes'           => ['nullable', 'string', 'max:1000'],
         ];
     }

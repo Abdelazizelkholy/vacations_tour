@@ -48,6 +48,16 @@ class BookingForm
                     ->label('Children')
                     ->disabled(),
 
+                TextInput::make('children_ages')
+                    ->label('Children Ages')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->formatStateUsing(fn (?array $state) => $state ? implode(', ', $state) : '—'),
+
+                TextInput::make('estimated_total')
+                    ->label('Estimated Total (EGP)')
+                    ->disabled(),
+
                 Textarea::make('notes')
                     ->label('Customer Notes')
                     ->disabled()

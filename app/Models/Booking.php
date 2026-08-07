@@ -20,6 +20,8 @@ class Booking extends Model
         'rooms_count',
         'adults_count',
         'children_count',
+        'children_ages',
+        'estimated_total',
         'notes',
         'status',
         'admin_notes',
@@ -27,6 +29,8 @@ class Booking extends Model
 
     protected $casts = [
         'trip_date' => 'date',
+        'children_ages' => 'array',
+        'estimated_total' => 'decimal:2',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

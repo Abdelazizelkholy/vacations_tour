@@ -22,6 +22,8 @@ class Package extends Model
         'gallery',
         'price',
         'price_type',
+        'child_pricing_tiers',
+        'child_policy_note',
         'duration_text',
         'schedules',
         'room_types',
@@ -46,6 +48,8 @@ class Package extends Model
         'destination' => 'array',
         'description' => 'array',
         'duration_text' => 'array',
+        'child_pricing_tiers' => 'array',
+        'child_policy_note' => 'array',
         'gallery' => 'array',
         'schedules' => 'array',
         'room_types' => 'array',
@@ -88,6 +92,55 @@ class Package extends Model
         };
     }
 
+
+    /**
+     * The per-adult rate for a given room type: the base package price plus
+     * that room type's extra_price add-on (0 if the room type isn't found).
+     */
+    public function adultPriceForRoomType(?string $roomTypeName): float
+    {
+        $extraPrice = collect($this->room_types ?? [])
+            ->first(fn ($room) => t($room['name'] ?? null) === $roomTypeName)['extra_price'] ?? 0;
+
+        return (float) $this->price + (float) $extraPrice;
+    }
+
+    /**
+     * The price for a single child of the given age, based on child_pricing_tiers
+     * (ordered ascending by max_age; the first tier the child's age fits under applies).
+     * A child older than every defined tier is charged the full adult price.
+     */
+    public function childPriceFor(int $age, float $adultPrice): float
+    {
+        $tiers = collect($this->child_pricing_tiers ?? [])->sortBy('max_age');
+
+        $tier = $tiers->first(fn ($tier) => $age <= (int) $tier['max_age']);
+
+        if (! $tier) {
+            return $adultPrice;
+        }
+
+        return match ($tier['charge_type']) {
+            'free' => 0.0,
+            'percentage' => round($adultPrice * ((float) $tier['charge_value'] / 100), 2),
+            'fixed' => (float) $tier['charge_value'],
+            default => $adultPrice,
+        };
+    }
+
+    /**
+     * Estimated total for a booking: adults at the full room rate, plus each
+     * child priced individually via childPriceFor().
+     */
+    public function estimateTotal(int $adults, array $childrenAges, ?string $roomTypeName): float
+    {
+        $adultPrice = $this->adultPriceForRoomType($roomTypeName);
+
+        $childrenTotal = collect($childrenAges)
+            ->sum(fn ($age) => $this->childPriceFor((int) $age, $adultPrice));
+
+        return round(($adults * $adultPrice) + $childrenTotal, 2);
+    }
 
     public function bookings(): HasMany
     {

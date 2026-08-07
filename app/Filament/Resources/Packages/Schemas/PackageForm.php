@@ -51,6 +51,11 @@ class PackageForm
                                 Textarea::make('description.ar')
                                     ->label('Short Description (Arabic)')
                                     ->required(),
+
+                                Textarea::make('child_policy_note.ar')
+                                    ->label('Child Policy Note (Arabic)')
+                                    ->placeholder('e.g. الأطفال أقل من 6 سنوات مجانًا، من 6 لـ 12 سنة يدفعوا نص السعر')
+                                    ->helperText('Shown to customers alongside the child age inputs when booking.'),
                             ]),
 
                         Tab::make('English')
@@ -69,6 +74,9 @@ class PackageForm
 
                                 Textarea::make('description.en')
                                     ->label('Short Description (English)'),
+
+                                Textarea::make('child_policy_note.en')
+                                    ->label('Child Policy Note (English)'),
                             ]),
 
                     ]),
@@ -126,6 +134,36 @@ class PackageForm
                         'per_night' => 'Per Night',
                     ])
                     ->required(),
+
+                Repeater::make('child_pricing_tiers')
+                    ->label('Child Pricing Policy')
+                    ->helperText('Evaluated by age, smallest "Up To Age" first. A child older than every tier here pays the full adult rate.')
+                    ->schema([
+                        TextInput::make('max_age')
+                            ->label('Up To Age')
+                            ->numeric()
+                            ->required(),
+
+                        Select::make('charge_type')
+                            ->label('Charge')
+                            ->options([
+                                'free' => 'Free',
+                                'percentage' => '% of adult price',
+                                'fixed' => 'Fixed amount (EGP)',
+                            ])
+                            ->default('free')
+                            ->live()
+                            ->required(),
+
+                        TextInput::make('charge_value')
+                            ->label('Value')
+                            ->numeric()
+                            ->default(0)
+                            ->visible(fn (callable $get) => $get('charge_type') !== 'free'),
+                    ])
+                    ->columns(3)
+                    ->columnSpanFull()
+                    ->addActionLabel('Add child age tier'),
 
                 Repeater::make('schedules')
                     ->label('Recurring Trip Dates')

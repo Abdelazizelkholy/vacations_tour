@@ -32,6 +32,12 @@ class BookingsTable
                     ->placeholder('—')
                     ->sortable(),
 
+                TextColumn::make('estimated_total')
+                    ->label('Est. Total')
+                    ->money('EGP')
+                    ->placeholder('—')
+                    ->sortable(),
+
                 TextColumn::make('status')
                     ->badge(),
 
