@@ -35,8 +35,9 @@ class PastTripForm
 
                                 Textarea::make('story.ar')
                                     ->label('Trip Story (Arabic)')
-                                    ->rows(3)
-                                    ->placeholder('2-3 sentences telling the story of this trip'),
+                                    ->rows(6)
+                                    ->placeholder("اكتب كل نقطة أو حدث في سطر جديد (اضغط Enter)، بدل ما تحط كل حاجة في سطر واحد.\nمثال:\nيوم وصول ممتاز واستقبال حافي\nزيارة قلعة شالي والغروب من فطناس\nالأكلات: عيش، أرز، خضار، سلطة فراخ")
+                                    ->helperText('اكتب كل نقطة في سطر منفصل — النقط اللي فيها أكل أو عناصر متعددة اكتبها بفاصل "+" وهتتحول لشكل منسق تلقائي.'),
                             ]),
 
                         Tab::make('English')
@@ -52,7 +53,8 @@ class PastTripForm
 
                                 Textarea::make('story.en')
                                     ->label('Trip Story (English)')
-                                    ->rows(3),
+                                    ->rows(6)
+                                    ->helperText('Write each point on its own line. Lines with a "+" separator (e.g. a menu) render as a tag list automatically.'),
                             ]),
 
                     ]),
@@ -71,12 +73,14 @@ class PastTripForm
 
                 FileUpload::make('image')
                     ->label('Main Photo')
-                    ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                    ->helperText('HEIC (iPhone) photos aren\'t supported — convert to JPEG first.')
                     ->required(),
 
                 FileUpload::make('gallery')
                     ->label('Gallery Photos & Videos')
-                    ->acceptedFileTypes(['image/*', 'video/*'])
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/*'])
+                    ->helperText('Images must be JPEG, PNG, WEBP or GIF — HEIC (iPhone) photos aren\'t supported, convert them first.')
                     ->maxSize(512000)
                     ->multiple()
                     ->reorderable()

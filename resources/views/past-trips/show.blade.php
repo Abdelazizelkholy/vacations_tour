@@ -86,19 +86,29 @@
         @endif
 
         @if($pastTrip->story)
-            <div class="mb-10">
-                <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                    <x-heroicon-o-book-open class="w-5 h-5 text-[#0071C2]" /> {{ __('قصة الرحلة') }}
-                </h2>
-                <div class="bg-[#F2F4F7] rounded-xl p-6 space-y-5">
-                    @foreach(preg_split('/\s*-{2,}\s*/', trim(t($pastTrip->story))) as $paragraph)
-                        @continue(trim($paragraph) === '')
-                        <p class="text-gray-700 leading-relaxed pb-5 border-b border-gray-300 last:border-b-0 last:pb-0">
-                            {{ trim($paragraph) }}
-                        </p>
-                    @endforeach
+            @php($storySegments = $pastTrip->storySegments())
+            @if(count($storySegments))
+                <div class="mb-10">
+                    <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
+                        <x-heroicon-o-book-open class="w-5 h-5 text-[#0071C2]" /> {{ __('قصة الرحلة') }}
+                    </h2>
+                    <div class="bg-[#F2F4F7] rounded-xl p-6 space-y-4">
+                        @foreach($storySegments as $segment)
+                            @if($segment['type'] === 'list')
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach($segment['items'] as $item)
+                                        <span class="bg-white text-[#0071C2] text-sm font-semibold px-3 py-1.5 rounded-full border border-[#E3E8EF]">
+                                            {{ $item }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="text-gray-700 leading-relaxed">{{ $segment['content'] }}</p>
+                            @endif
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endif
         @endif
     </section>
 

@@ -24,8 +24,8 @@ class TestimonialForm
 
                 FileUpload::make('photo')
                     ->label('Photo')
-                    ->image()
-                    ->helperText('Optional. Falls back to a generic avatar icon when left empty. Ignored if a video is uploaded below.'),
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                    ->helperText('Optional. Falls back to a generic avatar icon when left empty. Ignored if a video is uploaded below. HEIC (iPhone) photos aren\'t supported — convert to JPEG first.'),
 
                 FileUpload::make('video')
                     ->label('Video Testimonial')

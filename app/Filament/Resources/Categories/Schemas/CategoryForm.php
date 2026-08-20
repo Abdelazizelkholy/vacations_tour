@@ -48,8 +48,8 @@ class CategoryForm
 
                 FileUpload::make('image')
                     ->label('Category Image')
-                    ->image()
-                    ->helperText('Shown in the homepage category slider.'),
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                    ->helperText('Shown in the homepage category slider. HEIC (iPhone) photos aren\'t supported — convert to JPEG first.'),
 
                 Toggle::make('is_active')
                     ->label('Visible on the public site')

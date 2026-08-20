@@ -113,12 +113,14 @@ class PackageForm
 
                 FileUpload::make('image_path')
                     ->label('Main Image')
-                    ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                    ->helperText('JPEG, PNG, WEBP or GIF only. iPhone HEIC photos aren\'t supported — convert first, or set your iPhone to Settings → Camera → Formats → "Most Compatible" to save future photos as JPEG.')
                     ->required(),
 
                 FileUpload::make('gallery')
                     ->label('Gallery Images & Videos')
-                    ->acceptedFileTypes(['image/*', 'video/*'])
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/*'])
+                    ->helperText('Images must be JPEG, PNG, WEBP or GIF — HEIC (iPhone) photos aren\'t supported, convert them first.')
                     ->maxSize(512000)
                     ->multiple()
                     ->reorderable()
@@ -251,7 +253,8 @@ class PackageForm
 
                         FileUpload::make('image')
                             ->label('Day Image')
-                            ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                            ->helperText('HEIC (iPhone) photos aren\'t supported — convert to JPEG first.')
                             ->columnSpanFull(),
 
                         Textarea::make('details.ar')
