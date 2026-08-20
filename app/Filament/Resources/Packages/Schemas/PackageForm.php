@@ -259,11 +259,16 @@ class PackageForm
 
                         Textarea::make('details.ar')
                             ->label('Day Details (Arabic)')
+                            ->rows(6)
+                            ->placeholder("اكتب كل نشاط أو حدث في سطر جديد (اضغط Enter)، بدل ما تحط كل حاجة في سطر واحد.\nمثال:\nالوصول لسيوة والتحرك للفندق\nزيارة قلعة شالي\nالتوجه لجزيرة فطناس لمشاهدة الغروب\nالأكلات: عيش + أرز + خضار + سلطة فراخ")
+                            ->helperText('اكتب كل نقطة في سطر منفصل — النقط اللي فيها عناصر متعددة (زي الأكل) اكتبها بفاصل "+" وهتتحول لشكل منسق تلقائي.')
                             ->required()
                             ->columnSpanFull(),
 
                         Textarea::make('details.en')
                             ->label('Day Details (English)')
+                            ->rows(6)
+                            ->helperText('Write each activity on its own line. Lines with a "+" separator (e.g. a menu) render as a tag list automatically.')
                             ->columnSpanFull(),
                     ])
                     ->columns(2)

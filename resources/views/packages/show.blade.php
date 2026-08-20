@@ -114,8 +114,20 @@
                                      class="w-full h-64 md:h-96 object-cover rounded-xl mb-6">
                             @endif
 
-                            <div class="text-gray-700 leading-relaxed whitespace-pre-line">
-                                {{ t($day['details'] ?? null) }}
+                            <div class="space-y-4">
+                                @foreach(text_segments($day['details'] ?? null) as $segment)
+                                    @if($segment['type'] === 'list')
+                                        <div class="flex flex-wrap gap-2">
+                                            @foreach($segment['items'] as $item)
+                                                <span class="bg-[#F2F4F7] text-[#0071C2] text-sm font-semibold px-3 py-1.5 rounded-full border border-[#E3E8EF]">
+                                                    {{ $item }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <p class="text-gray-700 leading-relaxed">{{ $segment['content'] }}</p>
+                                    @endif
+                                @endforeach
                             </div>
                         </div>
                     </div>
