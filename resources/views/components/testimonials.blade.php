@@ -72,7 +72,7 @@
                                 </div>
                             @endif
 
-                            <p class="text-sm text-gray-500 leading-relaxed flex-grow">{{ t($testimonial->review) }}</p>
+                            <p class="text-sm text-gray-500 leading-relaxed flex-grow whitespace-pre-line">{{ t($testimonial->review) }}</p>
 
                             <div class="flex items-center justify-between gap-3 mt-5 pt-5 border-t border-gray-100">
                                 <span class="font-semibold text-gray-800 text-sm">{{ $testimonial->name }}</span>

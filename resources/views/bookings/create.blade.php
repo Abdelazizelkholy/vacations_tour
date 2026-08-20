@@ -55,7 +55,7 @@
                 </div>
 
                 @if($package->child_policy_note && t($package->child_policy_note))
-                    <div class="mb-4 text-xs text-gray-500 bg-gray-50 rounded-lg p-3">{{ t($package->child_policy_note) }}</div>
+                    <div class="mb-4 text-xs text-gray-500 bg-gray-50 rounded-lg p-3 whitespace-pre-line">{{ t($package->child_policy_note) }}</div>
                 @endif
 
                 <div id="modal_children_ages_container" class="space-y-2 mb-4"></div>

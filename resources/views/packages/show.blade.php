@@ -80,7 +80,7 @@
             <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
                 <x-heroicon-o-information-circle class="w-5 h-5 text-[#0071C2]" /> {{ __('عن هذه الرحلة') }}
             </h2>
-            <div class="bg-[#FFFFFF] rounded-xl p-6 text-gray-700 leading-relaxed">
+            <div class="bg-[#FFFFFF] rounded-xl p-6 text-gray-700 leading-relaxed whitespace-pre-line">
                 {{ t($package->description) }}
             </div>
         </div>
