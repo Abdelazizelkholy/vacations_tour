@@ -126,6 +126,15 @@ class PackageForm
                     ->reorderable()
                     ->columnSpanFull(),
 
+                FileUpload::make('hotel_gallery')
+                    ->label('Hotel Photos & Videos')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/*'])
+                    ->helperText('Shown in the "Hotel Photos" section on the package page. Images must be JPEG, PNG, WEBP or GIF — HEIC (iPhone) photos aren\'t supported, convert them first.')
+                    ->maxSize(512000)
+                    ->multiple()
+                    ->reorderable()
+                    ->columnSpanFull(),
+
                 TextInput::make('price')
                     ->numeric()
                     ->required(),

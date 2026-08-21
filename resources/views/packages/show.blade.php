@@ -215,26 +215,29 @@
             </div>
         @endif
 
-        <div class="mb-10">
-            <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                <x-heroicon-o-credit-card class="w-5 h-5 text-[#0071C2]" /> {{ __('طرق الدفع') }}
-            </h2>
-            <div class="bg-[#FFFFFF] rounded-xl p-6 grid sm:grid-cols-3 gap-4">
-                @foreach($paymentMethods as $i => $method)
-                    <div class="flex items-center gap-3 border border-gray-100 rounded-xl p-4">
-                        <x-dynamic-component :component="$method['icon']" class="w-6 h-6 text-[#0071C2] shrink-0" />
-                        <div class="flex-1 min-w-0">
-                            <div class="text-xs text-gray-400">{{ $method['label'] }}</div>
-                            <div class="font-bold text-gray-800 truncate" id="paymentValue{{ $i }}">{{ $method['value'] }}</div>
+        @if(!empty($package->hotel_gallery))
+            <div class="mb-10">
+                <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
+                    <x-heroicon-o-building-office-2 class="w-5 h-5 text-[#0071C2]" /> {{ __('صور الفندق') }}
+                </h2>
+                <div class="flex flex-nowrap gap-4 overflow-x-auto pb-2 snap-x snap-proximity" style="-webkit-overflow-scrolling: touch;">
+                    @foreach($package->hotel_gallery as $path)
+                        <div class="relative shrink-0 w-40 h-28 snap-start rounded-xl overflow-hidden shadow-sm">
+                            @if($isVideo($path))
+                                <video class="w-full h-full object-cover" muted preload="metadata" controls>
+                                    <source src="{{ Storage::url($path) }}">
+                                </video>
+                                <span class="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none">
+                                    <x-heroicon-s-play class="w-8 h-8 text-white" />
+                                </span>
+                            @else
+                                <img src="{{ Storage::url($path) }}" alt="{{ t($package->title) }}" class="w-full h-full object-cover">
+                            @endif
                         </div>
-                        <button type="button" onclick="copyPaymentValue({{ $i }})" title="{{ __('نسخ') }}"
-                                class="shrink-0 text-gray-400 hover:text-[#0071C2] transition">
-                            <x-heroicon-o-clipboard id="paymentIcon{{ $i }}" class="w-5 h-5" />
-                        </button>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
-        </div>
+        @endif
 
         <div class="border-t pt-8 flex flex-wrap justify-between items-center gap-4">
             <div>
@@ -259,16 +262,6 @@
 
         function changeSlide(delta) {
             goToSlide((currentSlide + delta + detailSlides.length) % detailSlides.length);
-        }
-
-        function copyPaymentValue(index) {
-            const valueEl = document.getElementById('paymentValue' + index);
-            const iconEl = document.getElementById('paymentIcon' + index);
-
-            navigator.clipboard.writeText(valueEl.textContent.trim()).then(() => {
-                iconEl.classList.add('text-emerald-600');
-                setTimeout(() => iconEl.classList.remove('text-emerald-600'), 1500);
-            });
         }
 
         function switchTab(group, index) {
