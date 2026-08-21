@@ -221,21 +221,39 @@
                     <x-heroicon-o-building-office-2 class="w-5 h-5 text-[#0071C2]" /> {{ __('صور الفندق') }}
                 </h2>
                 <div class="flex flex-nowrap gap-4 overflow-x-auto pb-2 snap-x snap-proximity" style="-webkit-overflow-scrolling: touch;">
-                    @foreach($package->hotel_gallery as $path)
-                        <div class="relative shrink-0 w-40 h-28 snap-start rounded-xl overflow-hidden shadow-sm">
+                    @foreach($package->hotel_gallery as $i => $path)
+                        <button type="button" onclick="openHotelLightbox({{ $i }})"
+                                class="relative shrink-0 w-56 h-40 md:w-64 md:h-48 snap-start rounded-xl overflow-hidden shadow-sm border-2 border-transparent hover:border-[#0071C2] transition">
                             @if($isVideo($path))
-                                <video class="w-full h-full object-cover" muted preload="metadata" controls>
+                                <video class="w-full h-full object-cover" muted preload="metadata">
                                     <source src="{{ Storage::url($path) }}">
                                 </video>
-                                <span class="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none">
-                                    <x-heroicon-s-play class="w-8 h-8 text-white" />
+                                <span class="absolute inset-0 flex items-center justify-center bg-black/30">
+                                    <x-heroicon-s-play class="w-10 h-10 text-white" />
                                 </span>
                             @else
                                 <img src="{{ Storage::url($path) }}" alt="{{ t($package->title) }}" class="w-full h-full object-cover">
                             @endif
-                        </div>
+                        </button>
                     @endforeach
                 </div>
+            </div>
+
+            <div id="hotelLightbox" class="hidden fixed inset-0 bg-black/90 z-50 items-center justify-center p-4"
+                 onclick="if (event.target === this) closeHotelLightbox()">
+                <button type="button" onclick="closeHotelLightbox()"
+                        class="absolute top-4 left-4 text-white/80 hover:text-white">
+                    <x-heroicon-o-x-mark class="w-8 h-8" />
+                </button>
+                <button type="button" onclick="hotelLightboxNav(-1)"
+                        class="absolute top-1/2 -translate-y-1/2 right-4 bg-white/90 rounded-full w-12 h-12 flex items-center justify-center shadow hover:bg-white">
+                    <x-heroicon-o-chevron-right class="w-6 h-6" />
+                </button>
+                <button type="button" onclick="hotelLightboxNav(1)"
+                        class="absolute top-1/2 -translate-y-1/2 left-4 bg-white/90 rounded-full w-12 h-12 flex items-center justify-center shadow hover:bg-white">
+                    <x-heroicon-o-chevron-left class="w-6 h-6" />
+                </button>
+                <div id="hotelLightboxContent" class="max-w-4xl max-h-[85vh] w-full flex items-center justify-center"></div>
             </div>
         @endif
 
@@ -262,6 +280,41 @@
 
         function changeSlide(delta) {
             goToSlide((currentSlide + delta + detailSlides.length) % detailSlides.length);
+        }
+
+        const hotelGalleryItems = @json(collect($package->hotel_gallery ?? [])->map(fn ($path) => [
+            'url' => Storage::url($path),
+            'isVideo' => $isVideo($path),
+        ])->values());
+
+        let hotelLightboxIndex = 0;
+
+        function renderHotelLightbox() {
+            const item = hotelGalleryItems[hotelLightboxIndex];
+            const content = document.getElementById('hotelLightboxContent');
+            if (!item) return;
+
+            content.innerHTML = item.isVideo
+                ? `<video src="${item.url}" class="max-w-full max-h-[85vh] rounded-xl" controls autoplay></video>`
+                : `<img src="${item.url}" class="max-w-full max-h-[85vh] rounded-xl object-contain">`;
+        }
+
+        function openHotelLightbox(index) {
+            hotelLightboxIndex = index;
+            renderHotelLightbox();
+            document.getElementById('hotelLightbox').classList.remove('hidden');
+            document.getElementById('hotelLightbox').classList.add('flex');
+        }
+
+        function closeHotelLightbox() {
+            document.getElementById('hotelLightbox').classList.add('hidden');
+            document.getElementById('hotelLightbox').classList.remove('flex');
+            document.getElementById('hotelLightboxContent').innerHTML = '';
+        }
+
+        function hotelLightboxNav(delta) {
+            hotelLightboxIndex = (hotelLightboxIndex + delta + hotelGalleryItems.length) % hotelGalleryItems.length;
+            renderHotelLightbox();
         }
 
         function switchTab(group, index) {
