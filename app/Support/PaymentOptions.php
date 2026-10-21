@@ -26,7 +26,8 @@ class PaymentOptions
      * Setting keys (and their defaults) managed by the admin settings page.
      */
     public const SETTINGS = [
-        'payment_online_enabled' => true,
+        // Off until the Paymob live integration ID is sorted out; turn on from admin → Payment Settings.
+        'payment_online_enabled' => false,
         'payment_instapay_enabled' => true,
         'instapay_address' => null,
         'instapay_phone' => null,

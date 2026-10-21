@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\PaymentOptions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -96,6 +97,19 @@ class PaymentMethodsTest extends TestCase
     public function test_payment_method_is_required_when_methods_are_enabled(): void
     {
         $this->book()->assertUnprocessable()->assertJsonValidationErrors('payment_method');
+    }
+
+    public function test_paymob_rejection_shows_a_friendly_page_instead_of_a_500(): void
+    {
+        Http::fake(['accept.paymob.com/*' => Http::response(['detail' => ['Invalid Payment method integration']], 400)]);
+
+        $this->book(['payment_method' => 'online'])->assertOk();
+        $booking = Booking::sole();
+
+        $this->get(route('payments.initiate', $booking))
+            ->assertStatus(503)
+            ->assertSee('#'.$booking->id)
+            ->assertSee('01000000000');
     }
 
     public function test_online_booking_redirects_to_paymob(): void

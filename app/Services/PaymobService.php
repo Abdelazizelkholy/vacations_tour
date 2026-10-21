@@ -103,6 +103,10 @@ class PaymobService
 
             $detail = $response->json('message') ?? $response->json('detail') ?? $response->body();
 
+            if (! is_string($detail)) {
+                $detail = json_encode($detail, JSON_UNESCAPED_UNICODE);
+            }
+
             throw new RuntimeException(sprintf(
                 'Could not start the Paymob payment (HTTP %d): %s',
                 $response->status(),

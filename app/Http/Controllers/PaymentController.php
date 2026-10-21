@@ -7,6 +7,7 @@ use App\Services\PaymobService;
 use App\Support\PaymentOptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class PaymentController extends Controller
 {
@@ -16,7 +17,15 @@ class PaymentController extends Controller
         abort_if($booking->payment_status === 'paid', 422, 'This booking is already paid.');
         abort_if(PaymentOptions::isManual($booking->payment_method), 422, 'This booking is paid by transfer, not online.');
 
-        $checkoutUrl = $paymob->checkoutUrlFor($booking);
+        try {
+            $checkoutUrl = $paymob->checkoutUrlFor($booking);
+        } catch (RuntimeException $e) {
+            // Paymob rejected the request (bad keys / integration ID, outage...). The booking itself
+            // is already saved, so show the customer a friendly page instead of a 500.
+            report($e);
+
+            return response()->view('payments.return', ['booking' => $booking, 'checkoutUnavailable' => true], 503);
+        }
 
         return redirect()->away($checkoutUrl);
     }

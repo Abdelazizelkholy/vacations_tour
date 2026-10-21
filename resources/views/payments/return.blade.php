@@ -5,7 +5,16 @@
 @section('content')
 
     <section class="max-w-lg mx-auto px-6 py-20 text-center">
-        @if($booking->payment_status === 'paid')
+        @if($checkoutUnavailable ?? false)
+            <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-6">
+                <x-heroicon-o-exclamation-triangle class="w-10 h-10" />
+            </div>
+            <h1 class="text-2xl font-black text-gray-800 mb-3">{{ __('الدفع الأونلاين مش متاح دلوقتي') }}</h1>
+            <p class="text-gray-500">{{ __('متقلقش، حجزك رقم #:id اتسجل عندنا. هنتواصل معاك على :phone عشان نكمل الدفع.', ['id' => $booking->id, 'phone' => $booking->phone_number]) }}</p>
+            <a href="{{ route('payments.initiate', $booking) }}" class="inline-block mt-6 text-[#0071C2] font-bold hover:underline">
+                {{ __('حاول تاني') }}
+            </a>
+        @elseif($booking->payment_status === 'paid')
             <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-6">
                 <x-heroicon-o-check-circle class="w-10 h-10" />
             </div>
