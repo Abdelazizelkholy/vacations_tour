@@ -82,18 +82,22 @@ class BookingController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => __('تم استلام طلب حجزك لـ :title بنجاح! سنتواصل معك قريبًا.', [
-                    'title' => t($booking->package->title),
-                ]),
+                'message' => PaymentOptions::isManual($booking->payment_method)
+                    ? __('تم إرسال طلب حجزك رقم #:id لـ :title للإدارة بنجاح! هنتواصل معاك على :phone ونبعتلك بيانات الدفع عن طريق :method.', [
+                        'id' => $booking->id,
+                        'title' => t($booking->package->title),
+                        'phone' => $booking->phone_number,
+                        'method' => PaymentOptions::label($booking->payment_method),
+                    ])
+                    : __('تم استلام طلب حجزك لـ :title بنجاح! سنتواصل معك قريبًا.', [
+                        'title' => t($booking->package->title),
+                    ]),
                 'booking_id' => $booking->id,
                 'estimated_total' => $booking->estimated_total,
-                // Where to send the customer next: Paymob checkout, or the InstaPay / bank details page.
-                'redirect_url' => match (true) {
-                    $booking->estimated_total <= 0 => null,
-                    $booking->payment_method === PaymentOptions::ONLINE => route('payments.initiate', $booking),
-                    PaymentOptions::isManual($booking->payment_method) => $booking->transferPageUrl(),
-                    default => null,
-                },
+                // Only online payment moves on to a checkout; InstaPay / bank bookings are requests the admin follows up on.
+                'redirect_url' => $booking->payment_method === PaymentOptions::ONLINE && $booking->estimated_total > 0
+                    ? route('payments.initiate', $booking)
+                    : null,
             ]);
         }
 

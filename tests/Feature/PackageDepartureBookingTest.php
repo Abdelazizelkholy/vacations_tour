@@ -29,7 +29,7 @@ class PackageDepartureBookingTest extends TestCase
         parent::setUp();
 
         // These tests cover seats/pricing; payment method choice is covered in PaymentMethodsTest.
-        Setting::setMany(['payment_online_enabled' => false]);
+        Setting::setMany(['payment_online_enabled' => false, 'payment_instapay_enabled' => false, 'payment_bank_enabled' => false]);
 
         $category = Category::create(['name' => ['ar' => 'سيوة'], 'slug' => 'siwa', 'kind' => Category::KIND_NORMAL, 'is_active' => true]);
 

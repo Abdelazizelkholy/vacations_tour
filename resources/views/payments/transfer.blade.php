@@ -35,9 +35,15 @@
                     {{ __('تم تأكيد الدفع، شكرًا لك! هنتواصل معاك قريبًا بتفاصيل الرحلة.') }}
                 </div>
             @else
-                <h2 class="font-bold text-lg mb-3">{{ __('حوّل المبلغ على:') }}</h2>
+                @if(empty($details) && ! $instapayLink)
+                    <div class="bg-[#F2F4F7] rounded-xl p-4 mb-4 text-sm text-gray-700">
+                        {{ __('هنتواصل معاك على :phone ونبعتلك بيانات التحويل.', ['phone' => $booking->phone_number]) }}
+                    </div>
+                @else
+                    <h2 class="font-bold text-lg mb-3">{{ __('حوّل المبلغ على:') }}</h2>
+                @endif
 
-                <div class="border rounded-xl divide-y mb-4">
+                <div class="border rounded-xl divide-y mb-4 {{ empty($details) ? 'hidden' : '' }}">
                     @foreach($details as $label => $value)
                         <div class="flex items-center justify-between gap-3 p-3">
                             <div>

@@ -177,8 +177,8 @@
                         ];
                         $paymentHints = [
                             \App\Support\PaymentOptions::ONLINE => __('هتتحول لصفحة دفع آمنة بعد تأكيد الحجز'),
-                            \App\Support\PaymentOptions::INSTAPAY => __('هتظهرلك بيانات التحويل بعد تأكيد الحجز'),
-                            \App\Support\PaymentOptions::BANK_TRANSFER => __('هتظهرلك بيانات الحساب بعد تأكيد الحجز'),
+                            \App\Support\PaymentOptions::INSTAPAY => __('طلبك هيتبعت للإدارة وهنتواصل معاك ببيانات التحويل'),
+                            \App\Support\PaymentOptions::BANK_TRANSFER => __('طلبك هيتبعت للإدارة وهنتواصل معاك ببيانات التحويل'),
                         ];
                     @endphp
                     <div class="mb-4">

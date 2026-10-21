@@ -27,12 +27,12 @@ class PaymentOptions
      */
     public const SETTINGS = [
         'payment_online_enabled' => true,
-        'payment_instapay_enabled' => false,
+        'payment_instapay_enabled' => true,
         'instapay_address' => null,
         'instapay_phone' => null,
         'instapay_link' => null,
         'instapay_account_name' => null,
-        'payment_bank_enabled' => false,
+        'payment_bank_enabled' => true,
         'bank_name' => null,
         'bank_account_name' => null,
         'bank_account_number' => null,
@@ -57,8 +57,10 @@ class PaymentOptions
     }
 
     /**
-     * Enabled methods, in display order. Online needs Paymob keys in .env too;
-     * InstaPay / bank transfer need at least the main account detail filled in.
+     * Enabled methods, in display order. Online also needs Paymob keys in .env.
+     * InstaPay / bank transfer bookings are sent to the admin as a request;
+     * the admin follows up with the customer (optionally sharing the
+     * transfer-details link from the booking's admin page).
      *
      * @return list<string>
      */
@@ -70,11 +72,11 @@ class PaymentOptions
             $methods[] = self::ONLINE;
         }
 
-        if ((bool) self::setting('payment_instapay_enabled') && (filled(self::setting('instapay_address')) || filled(self::setting('instapay_phone')))) {
+        if ((bool) self::setting('payment_instapay_enabled')) {
             $methods[] = self::INSTAPAY;
         }
 
-        if ((bool) self::setting('payment_bank_enabled') && (filled(self::setting('bank_account_number')) || filled(self::setting('bank_iban')))) {
+        if ((bool) self::setting('payment_bank_enabled')) {
             $methods[] = self::BANK_TRANSFER;
         }
 

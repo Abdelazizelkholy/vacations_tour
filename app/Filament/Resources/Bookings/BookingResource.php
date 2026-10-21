@@ -19,6 +19,27 @@ class BookingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    /**
+     * New requests (still "pending") waiting for the admin to follow up —
+     * e.g. InstaPay / bank transfer bookings that need payment details sent.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Booking::pending()->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'New booking requests';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return BookingForm::configure($schema);

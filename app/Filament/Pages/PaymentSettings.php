@@ -15,7 +15,6 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -58,16 +57,15 @@ class PaymentSettings extends Page
                     ]),
 
                 Section::make('InstaPay')
+                    ->description('Customers who pick InstaPay send a booking request to the admin. The details below (optional) appear on the payment link you can copy from the booking and send to the customer.')
                     ->schema([
                         Toggle::make('payment_instapay_enabled')
                             ->label('Offer InstaPay')
-                            ->live()
                             ->columnSpanFull(),
 
                         TextInput::make('instapay_address')
                             ->label('InstaPay Address')
-                            ->placeholder('e.g. vacationstours@instapay')
-                            ->required(fn (Get $get) => $get('payment_instapay_enabled') && blank($get('instapay_phone'))),
+                            ->placeholder('e.g. vacationstours@instapay'),
 
                         TextInput::make('instapay_phone')
                             ->label('Mobile Number linked to InstaPay')
@@ -85,23 +83,20 @@ class PaymentSettings extends Page
                     ->columns(2),
 
                 Section::make('Bank Transfer')
+                    ->description('Customers who pick bank transfer send a booking request to the admin. The details below (optional) appear on the payment link you can copy from the booking and send to the customer.')
                     ->schema([
                         Toggle::make('payment_bank_enabled')
                             ->label('Offer bank transfer')
-                            ->live()
                             ->columnSpanFull(),
 
                         TextInput::make('bank_name')
-                            ->label('Bank Name')
-                            ->required(fn (Get $get) => (bool) $get('payment_bank_enabled')),
+                            ->label('Bank Name'),
 
                         TextInput::make('bank_account_name')
-                            ->label('Account Holder Name')
-                            ->required(fn (Get $get) => (bool) $get('payment_bank_enabled')),
+                            ->label('Account Holder Name'),
 
                         TextInput::make('bank_account_number')
-                            ->label('Account Number')
-                            ->required(fn (Get $get) => $get('payment_bank_enabled') && blank($get('bank_iban'))),
+                            ->label('Account Number'),
 
                         TextInput::make('bank_iban')
                             ->label('IBAN'),
@@ -111,7 +106,7 @@ class PaymentSettings extends Page
                     ])
                     ->columns(2),
 
-                Section::make('Note shown with transfer details')
+                Section::make('Note shown on the customer payment link')
                     ->schema([
                         Textarea::make('transfer_note_ar')
                             ->label('Note (Arabic)')

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\PaymentSettings;
+use App\Filament\Resources\Bookings\BookingResource;
 use App\Models\Booking;
 use App\Models\Category;
 use App\Models\Package;
@@ -75,9 +76,9 @@ class PaymentMethodsTest extends TestCase
             ->assertSee('value="bank_transfer"', false);
     }
 
-    public function test_methods_without_details_or_disabled_are_not_offered(): void
+    public function test_disabled_methods_are_not_offered(): void
     {
-        Setting::setMany(['payment_online_enabled' => false, 'instapay_address' => null]);
+        Setting::setMany(['payment_online_enabled' => false, 'payment_instapay_enabled' => false]);
 
         $this->assertSame([PaymentOptions::BANK_TRANSFER], PaymentOptions::enabled());
 
@@ -106,14 +107,40 @@ class PaymentMethodsTest extends TestCase
         $response->assertJsonPath('redirect_url', route('payments.initiate', $booking));
     }
 
-    public function test_transfer_booking_shows_details_and_accepts_a_receipt(): void
+    public function test_instapay_and_bank_bookings_are_sent_to_the_admin_as_requests(): void
+    {
+        foreach (['instapay', 'bank_transfer'] as $method) {
+            $this->book(['payment_method' => $method])
+                ->assertOk()
+                ->assertJsonPath('redirect_url', null)
+                ->assertJsonFragment(['booking_id' => Booking::latest('id')->first()->id]);
+        }
+
+        $this->assertSame(2, Booking::pending()->where('payment_status', 'unpaid')->count());
+        $this->assertSame('2', BookingResource::getNavigationBadge());
+    }
+
+    public function test_methods_work_without_account_details(): void
+    {
+        Setting::setMany(['instapay_address' => null, 'bank_name' => null, 'bank_account_name' => null, 'bank_account_number' => null]);
+
+        $this->assertContains(PaymentOptions::INSTAPAY, PaymentOptions::enabled());
+        $this->assertContains(PaymentOptions::BANK_TRANSFER, PaymentOptions::enabled());
+
+        $this->book(['payment_method' => 'bank_transfer'])->assertOk();
+
+        // The optional customer link then just says we'll be in touch.
+        $this->get(Booking::sole()->transferPageUrl())->assertOk()->assertSee('01000000000');
+    }
+
+    public function test_admin_payment_link_shows_details_and_accepts_a_receipt(): void
     {
         Storage::fake('local');
 
-        $redirect = $this->book(['payment_method' => 'instapay'])->assertOk()->json('redirect_url');
+        $this->book(['payment_method' => 'instapay'])->assertOk();
         $booking = Booking::sole();
 
-        $this->get($redirect)->assertOk()->assertSee('vacations@instapay')->assertSee('2,000');
+        $this->get($booking->transferPageUrl())->assertOk()->assertSee('vacations@instapay')->assertSee('2,000');
 
         // Unsigned links (guessing another booking's id) are rejected.
         $this->get(route('bookings.payment', $booking))->assertForbidden();
@@ -136,11 +163,11 @@ class PaymentMethodsTest extends TestCase
         $this->get(route('payments.initiate', $booking))->assertStatus(422);
     }
 
-    public function test_bank_transfer_page_shows_bank_details(): void
+    public function test_bank_transfer_payment_link_shows_bank_details(): void
     {
-        $redirect = $this->book(['payment_method' => 'bank_transfer'])->assertOk()->json('redirect_url');
+        $this->book(['payment_method' => 'bank_transfer'])->assertOk();
 
-        $this->get($redirect)->assertOk()->assertSee('CIB')->assertSee('100012345678');
+        $this->get(Booking::sole()->transferPageUrl())->assertOk()->assertSee('CIB')->assertSee('100012345678');
     }
 
     public function test_receipt_is_admin_only_and_marking_paid_sets_paid_at(): void
