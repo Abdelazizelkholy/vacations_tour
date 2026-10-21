@@ -8,7 +8,7 @@ class PackageController extends Controller
 {
     public function show(Package $package)
     {
-        $package->load('category');
+        $package->load(['category', 'hotels', 'extras', 'upcomingDepartures']);
 
         return view('packages.show', compact('package'));
     }

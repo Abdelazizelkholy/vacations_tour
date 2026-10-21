@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,14 +19,12 @@ class Package extends Model
         'destination',
         'image_path',
         'gallery',
-        'hotel_gallery',
         'price',
         'price_type',
         'nights',
         'child_pricing_tiers',
         'child_policy_note',
         'duration_text',
-        'schedules',
         'room_types',
         'description',
         'itinerary',
@@ -54,8 +51,6 @@ class Package extends Model
         'child_pricing_tiers' => 'array',
         'child_policy_note' => 'array',
         'gallery' => 'array',
-        'hotel_gallery' => 'array',
-        'schedules' => 'array',
         'room_types' => 'array',
         'itinerary' => 'array',
         'accommodations' => 'array',
@@ -67,19 +62,6 @@ class Package extends Model
         'is_beachfront' => 'boolean',
         'is_kids_friendly' => 'boolean',
         'is_day_use' => 'boolean',
-    ];
-
-    /**
-     * Bilingual labels for the days used in recurring schedules.
-     */
-    public const DAY_LABELS = [
-        'sunday' => ['ar' => 'الأحد', 'en' => 'Sunday'],
-        'monday' => ['ar' => 'الإثنين', 'en' => 'Monday'],
-        'tuesday' => ['ar' => 'الثلاثاء', 'en' => 'Tuesday'],
-        'wednesday' => ['ar' => 'الأربعاء', 'en' => 'Wednesday'],
-        'thursday' => ['ar' => 'الخميس', 'en' => 'Thursday'],
-        'friday' => ['ar' => 'الجمعة', 'en' => 'Friday'],
-        'saturday' => ['ar' => 'السبت', 'en' => 'Saturday'],
     ];
 
     /**
@@ -98,13 +80,24 @@ class Package extends Model
 
 
     /**
-     * The base per-adult price for the whole trip (room upgrades excluded):
-     * the package price, multiplied by nights when price_type is per_night,
-     * or the flat per-person price as-is otherwise.
+     * The lowest price a customer can book at: the cheapest hotel when the
+     * package has hotels, the package's own price otherwise.
      */
-    public function adultBasePrice(): float
+    public function startingPrice(): float
     {
-        $price = (float) $this->price;
+        $hotelPrices = $this->hotels->pluck('price');
+
+        return (float) ($hotelPrices->isNotEmpty() ? $hotelPrices->min() : $this->price);
+    }
+
+    /**
+     * The base per-adult price for the whole trip (room upgrades excluded):
+     * the chosen hotel's price (or the package price when there's no hotel),
+     * multiplied by nights when price_type is per_night, or as-is otherwise.
+     */
+    public function adultBasePrice(?PackageHotel $hotel = null): float
+    {
+        $price = (float) ($hotel ? $hotel->price : $this->price);
 
         if ($this->price_type === 'per_night') {
             return $price * max(1, (int) $this->nights);
@@ -114,14 +107,23 @@ class Package extends Model
     }
 
     /**
-     * The total room-upgrade surcharge for the given room type: its
-     * extra_price is a per-night rate for the room itself, multiplied by the
-     * package's number of nights, charged once for the whole booking —
-     * not per adult (0 if the room type isn't found).
+     * Room upgrade options for a booking: the chosen hotel's own room types,
+     * or the package-level ones for a package without hotels.
      */
-    public function roomUpgradeCost(?string $roomTypeName): float
+    public function roomTypesFor(?PackageHotel $hotel): array
     {
-        $extraPrice = collect($this->room_types ?? [])
+        return ($hotel ? $hotel->room_types : $this->room_types) ?? [];
+    }
+
+    /**
+     * The total room-upgrade surcharge for the given room type (looked up in
+     * roomTypesFor($hotel)): its extra_price is a per-night rate for the room
+     * itself, multiplied by the package's number of nights, charged once for
+     * the whole booking — not per adult (0 if the room type isn't found).
+     */
+    public function roomUpgradeCost(?string $roomTypeName, ?PackageHotel $hotel = null): float
+    {
+        $extraPrice = collect($this->roomTypesFor($hotel))
             ->first(fn ($room) => t($room['name'] ?? null) === $roomTypeName)['extra_price'] ?? 0;
 
         return (float) $extraPrice * max(1, (int) $this->nights);
@@ -151,19 +153,24 @@ class Package extends Model
     }
 
     /**
-     * Estimated total for a booking: adults at the base per-person price,
-     * plus the room upgrade charged once for the whole stay (not per adult),
-     * plus each child priced individually via childPriceFor().
+     * Estimated total for a booking: adults at the base per-person price
+     * (the chosen hotel's price), plus the chosen hotel's room upgrade charged
+     * once for the whole stay (not per adult), plus each child priced individually via
+     * childPriceFor(), plus the chosen extras (see PackageExtra::costFor()).
+     *
+     * @param  iterable<PackageExtra>  $extras
      */
-    public function estimateTotal(int $adults, array $childrenAges, ?string $roomTypeName): float
+    public function estimateTotal(int $adults, array $childrenAges, ?string $roomTypeName, ?PackageHotel $hotel = null, iterable $extras = [], int $travellers = 1): float
     {
-        $adultPrice = $this->adultBasePrice();
-        $roomUpgrade = $this->roomUpgradeCost($roomTypeName);
+        $adultPrice = $this->adultBasePrice($hotel);
+        $roomUpgrade = $this->roomUpgradeCost($roomTypeName, $hotel);
 
         $childrenTotal = collect($childrenAges)
             ->sum(fn ($age) => $this->childPriceFor((int) $age, $adultPrice));
 
-        return round(($adults * $adultPrice) + $roomUpgrade + $childrenTotal, 2);
+        $extrasTotal = collect($extras)->sum(fn (PackageExtra $extra) => $extra->costFor($travellers));
+
+        return round(($adults * $adultPrice) + $roomUpgrade + $childrenTotal + $extrasTotal, 2);
     }
 
     public function bookings(): HasMany
@@ -174,6 +181,40 @@ class Package extends Model
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function hotels(): HasMany
+    {
+        return $this->hasMany(PackageHotel::class)->orderBy('sort_order');
+    }
+
+    public function extras(): HasMany
+    {
+        return $this->hasMany(PackageExtra::class)->orderBy('sort_order');
+    }
+
+    public function departures(): HasMany
+    {
+        return $this->hasMany(PackageDeparture::class)->orderBy('departure_date');
+    }
+
+    /**
+     * Departures from today onwards, each with its booked_seats loaded.
+     */
+    public function upcomingDepartures(): HasMany
+    {
+        return $this->departures()->upcoming()->withBookedSeats();
+    }
+
+    /**
+     * Sold out when the package sells dated trips and none of its upcoming
+     * departures has a seat left. Packages without dates are never sold out.
+     */
+    public function isSoldOut(): bool
+    {
+        $departures = $this->upcomingDepartures;
+
+        return $departures->isNotEmpty() && $departures->every(fn (PackageDeparture $departure) => $departure->isSoldOut());
     }
 
     /**
@@ -190,28 +231,5 @@ class Package extends Model
     public function scopeDayUse($query)
     {
         return $query->where('is_day_use', true);
-    }
-
-    /**
-     * Recurring weekly schedules with their next occurrence and a run of upcoming dates,
-     * computed live from today rather than stored, so they never go stale.
-     */
-    public function upcomingSchedules(): array
-    {
-        return collect($this->schedules ?? [])
-            ->filter(fn ($schedule) => ! empty($schedule['day']) && array_key_exists($schedule['day'], self::DAY_LABELS))
-            ->map(function ($schedule) {
-                $next = Carbon::parse('next ' . $schedule['day']);
-
-                return [
-                    'day' => $schedule['day'],
-                    'day_label' => self::DAY_LABELS[$schedule['day']],
-                    'duration_text' => $schedule['duration_text'] ?? null,
-                    'next_date' => $next,
-                    'dates' => collect(range(0, 12))->map(fn ($i) => $next->copy()->addWeeks($i)),
-                ];
-            })
-            ->values()
-            ->all();
     }
 }

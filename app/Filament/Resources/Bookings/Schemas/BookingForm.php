@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Bookings\Schemas;
 
 use App\Models\Package;
+use App\Models\PackageDeparture;
+use App\Models\PackageHotel;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -19,6 +21,21 @@ class BookingForm
                 Select::make('package_id')
                     ->relationship(name: 'package')
                     ->getOptionLabelFromRecordUsing(fn (Package $record) => t($record->title))
+                    ->disabled(),
+
+                Select::make('package_hotel_id')
+                    ->label('Hotel')
+                    ->relationship(name: 'hotel')
+                    ->getOptionLabelFromRecordUsing(fn (PackageHotel $record) => t($record->name))
+                    ->placeholder('—')
+                    ->disabled(),
+
+                Select::make('package_departure_id')
+                    ->label('Trip Date')
+                    ->relationship(name: 'departure')
+                    ->getOptionLabelFromRecordUsing(fn (PackageDeparture $record) => $record->departure_date->format('Y-m-d')
+                        . ($record->return_date ? ' → ' . $record->return_date->format('Y-m-d') : ''))
+                    ->placeholder('—')
                     ->disabled(),
 
                 TextInput::make('customer_name')
@@ -57,6 +74,15 @@ class BookingForm
                     ->dehydrated(false)
                     ->formatStateUsing(fn (?array $state) => $state ? implode(', ', $state) : '—'),
 
+                Textarea::make('extras')
+                    ->label('Extras')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->formatStateUsing(fn (?array $state) => $state
+                        ? collect($state)->map(fn ($extra) => t($extra['title'] ?? null) . ' — ' . number_format($extra['total'] ?? 0) . ' EGP')->implode("\n")
+                        : '—')
+                    ->columnSpanFull(),
+
                 TextInput::make('estimated_total')
                     ->label('Estimated Total (EGP)')
                     ->disabled(),
@@ -71,6 +97,7 @@ class BookingForm
                     ->columnSpanFull(),
 
                 Select::make('status')
+                    ->helperText('Cancelling a booking frees its seats on the trip date.')
                     ->options([
                         'pending' => 'Pending',
                         'contacted' => 'Contacted',

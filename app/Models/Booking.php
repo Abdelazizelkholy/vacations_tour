@@ -11,8 +11,16 @@ class Booking extends Model
 {
     use HasFactory;
 
+    /**
+     * Seats a booking takes on its departure: adults + children, or 1 for a
+     * booking that didn't specify any travellers.
+     */
+    public const TRAVELLERS_SQL = 'CASE WHEN COALESCE(adults_count, 0) + COALESCE(children_count, 0) > 0 THEN COALESCE(adults_count, 0) + COALESCE(children_count, 0) ELSE 1 END';
+
     protected $fillable = [
         'package_id',
+        'package_hotel_id',
+        'package_departure_id',
         'customer_name',
         'phone_number',
         'email',
@@ -22,6 +30,7 @@ class Booking extends Model
         'adults_count',
         'children_count',
         'children_ages',
+        'extras',
         'estimated_total',
         'payment_status',
         'paymob_order_id',
@@ -34,6 +43,7 @@ class Booking extends Model
     protected $casts = [
         'trip_date' => 'date',
         'children_ages' => 'array',
+        'extras' => 'array',
         'estimated_total' => 'decimal:2',
         'paid_at' => 'datetime',
         'created_at' => 'datetime',
@@ -46,6 +56,24 @@ class Booking extends Model
     public function package(): BelongsTo
     {
         return $this->belongsTo(Package::class);
+    }
+
+    public function hotel(): BelongsTo
+    {
+        return $this->belongsTo(PackageHotel::class, 'package_hotel_id');
+    }
+
+    public function departure(): BelongsTo
+    {
+        return $this->belongsTo(PackageDeparture::class, 'package_departure_id');
+    }
+
+    /**
+     * Seats this booking takes (mirrors TRAVELLERS_SQL).
+     */
+    public static function travellersCount(?int $adults, ?int $children): int
+    {
+        return max(1, (int) $adults + (int) $children);
     }
 
     /**

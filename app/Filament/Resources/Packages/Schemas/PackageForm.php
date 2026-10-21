@@ -3,13 +3,16 @@
 namespace App\Filament\Resources\Packages\Schemas;
 
 use App\Models\Category;
-use App\Models\Package;
+use App\Models\PackageDeparture;
+use App\Models\PackageExtra;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
@@ -126,18 +129,10 @@ class PackageForm
                     ->reorderable()
                     ->columnSpanFull(),
 
-                FileUpload::make('hotel_gallery')
-                    ->label('Hotel Photos & Videos')
-                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/*'])
-                    ->helperText('Shown in the "Hotel Photos" section on the package page. Images must be JPEG, PNG, WEBP or GIF — HEIC (iPhone) photos aren\'t supported, convert them first.')
-                    ->maxSize(512000)
-                    ->multiple()
-                    ->reorderable()
-                    ->columnSpanFull(),
-
                 TextInput::make('price')
                     ->numeric()
-                    ->required(),
+                    ->required()
+                    ->helperText('Used when the package has no hotels. When hotels are added below, each hotel\'s own price is used instead.'),
 
                 Select::make('price_type')
                     ->options([
@@ -199,46 +194,141 @@ class PackageForm
                     ->columnSpanFull()
                     ->addActionLabel('Add child age tier'),
 
-                Repeater::make('schedules')
-                    ->label('Recurring Trip Dates')
-                    ->schema([
-                        Select::make('day')
-                            ->label('Recurring Day')
-                            ->options(array_map(fn ($labels) => t($labels), Package::DAY_LABELS))
-                            ->required(),
-
-                        TextInput::make('duration_text.ar')
-                            ->label('Duration (Arabic)')
-                            ->placeholder('e.g. 4 أيام / 3 ليالي')
-                            ->required(),
-
-                        TextInput::make('duration_text.en')
-                            ->label('Duration (English)')
-                            ->placeholder('e.g. 4 Days / 3 Nights'),
-                    ])
-                    ->columns(3)
-                    ->columnSpanFull()
-                    ->addActionLabel('Add recurring date'),
-
-                Repeater::make('room_types')
-                    ->label('Room Types')
+                Repeater::make('hotels')
+                    ->label('Hotels')
+                    ->helperText('Each hotel has its own price and photos. The customer picks a hotel when booking; the card shows the cheapest hotel as the "starting from" price.')
+                    ->relationship()
+                    ->orderColumn('sort_order')
                     ->schema([
                         TextInput::make('name.ar')
-                            ->label('Room Type Name (Arabic)')
+                            ->label('Hotel Name (Arabic)')
                             ->required(),
 
                         TextInput::make('name.en')
-                            ->label('Room Type Name (English)'),
+                            ->label('Hotel Name (English)'),
 
-                        TextInput::make('extra_price')
-                            ->label('Extra Price per Person / Night (EGP)')
+                        Select::make('stars')
+                            ->label('Hotel Stars')
+                            ->options([
+                                1 => '1 ⭐',
+                                2 => '2 ⭐⭐',
+                                3 => '3 ⭐⭐⭐',
+                                4 => '4 ⭐⭐⭐⭐',
+                                5 => '5 ⭐⭐⭐⭐⭐',
+                            ]),
+
+                        TextInput::make('price')
+                            ->label(fn (callable $get) => $get('../../price_type') === 'per_night' ? 'Price per Person / Night (EGP)' : 'Price per Person (EGP)')
                             ->numeric()
-                            ->default(0)
-                            ->helperText('Leave as 0 if included in the base price'),
+                            ->minValue(0)
+                            ->required(),
+
+                        Textarea::make('description.ar')
+                            ->label('Description (Arabic)'),
+
+                        Textarea::make('description.en')
+                            ->label('Description (English)'),
+
+                        static::roomTypesRepeater()
+                            ->label('Room Upgrades for this hotel'),
+
+                        FileUpload::make('gallery')
+                            ->label('Hotel Photos & Videos')
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/*'])
+                            ->helperText('Images must be JPEG, PNG, WEBP or GIF — HEIC (iPhone) photos aren\'t supported, convert them first.')
+                            ->maxSize(512000)
+                            ->multiple()
+                            ->reorderable()
+                            ->columnSpanFull(),
                     ])
-                    ->columns(3)
+                    ->columns(2)
                     ->columnSpanFull()
-                    ->addActionLabel('Add room type'),
+                    ->collapsible()
+                    ->itemLabel(fn (array $state) => $state['name']['ar'] ?? null)
+                    ->addActionLabel('Add hotel'),
+
+                Repeater::make('extras')
+                    ->label('Extras')
+                    ->helperText('Optional add-ons the customer can tick when booking. Their price is added on top of the hotel price.')
+                    ->relationship()
+                    ->orderColumn('sort_order')
+                    ->schema([
+                        TextInput::make('title.ar')
+                            ->label('Title (Arabic)')
+                            ->required(),
+
+                        TextInput::make('title.en')
+                            ->label('Title (English)'),
+
+                        Textarea::make('description.ar')
+                            ->label('Description (Arabic)'),
+
+                        Textarea::make('description.en')
+                            ->label('Description (English)'),
+
+                        TextInput::make('price')
+                            ->label('Price (EGP)')
+                            ->numeric()
+                            ->minValue(0)
+                            ->required(),
+
+                        Select::make('charge_type')
+                            ->label('Charged')
+                            ->options([
+                                PackageExtra::CHARGE_PER_BOOKING => 'Once per booking',
+                                PackageExtra::CHARGE_PER_PERSON => 'Per person (adults + children)',
+                            ])
+                            ->default(PackageExtra::CHARGE_PER_BOOKING)
+                            ->required(),
+
+                        FileUpload::make('image')
+                            ->label('Image')
+                            ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                            ->helperText('HEIC (iPhone) photos aren\'t supported — convert to JPEG first.')
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->collapsible()
+                    ->itemLabel(fn (array $state) => $state['title']['ar'] ?? null)
+                    ->addActionLabel('Add extra'),
+
+                Repeater::make('departures')
+                    ->label('Trip Dates & Seats')
+                    ->helperText('Every booking on a date uses up seats (adults + children). Cancelled bookings free their seats again. A date shows as "Sold Out" once no seats are left.')
+                    ->relationship()
+                    ->schema([
+                        DatePicker::make('departure_date')
+                            ->label('Departure Date')
+                            ->required(),
+
+                        DatePicker::make('return_date')
+                            ->label('Return Date')
+                            ->afterOrEqual('departure_date'),
+
+                        TextInput::make('seats')
+                            ->label('Total Seats')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(fn (?PackageDeparture $record) => max(1, $record?->bookedSeats() ?? 0))
+                            ->validationMessages(['min' => 'Can\'t be less than the seats already booked on this date.'])
+                            ->required(),
+
+                        TextEntry::make('seats_status')
+                            ->label('Booked / Remaining')
+                            ->state(fn (?PackageDeparture $record) => $record
+                                ? $record->bookedSeats() . ' booked / ' . ($record->isSoldOut() ? 'SOLD OUT' : $record->remainingSeats() . ' left')
+                                : '—'),
+                    ])
+                    ->columns(4)
+                    ->columnSpanFull()
+                    ->addActionLabel('Add trip date'),
+
+                static::roomTypesRepeater()
+                    ->label('Room Types (packages without hotels only)')
+                    ->helperText('Once the package has hotels, room upgrades are set per hotel (inside each hotel above) and this list is hidden and ignored.')
+                    ->visible(fn (callable $get) => empty($get('hotels'))),
 
                 Repeater::make('itinerary')
                     ->label('Trip Itinerary (shown as tabs)')
@@ -326,5 +416,32 @@ class PackageForm
                     ->label('Day Use Available'),
 
             ]);
+    }
+
+    /**
+     * Room upgrade options ({name: {ar, en}, extra_price}) — used per hotel,
+     * and at package level for packages without hotels.
+     */
+    private static function roomTypesRepeater(): Repeater
+    {
+        return Repeater::make('room_types')
+            ->schema([
+                TextInput::make('name.ar')
+                    ->label('Room Type Name (Arabic)')
+                    ->required(),
+
+                TextInput::make('name.en')
+                    ->label('Room Type Name (English)'),
+
+                TextInput::make('extra_price')
+                    ->label('Upgrade Price per Night (EGP)')
+                    ->numeric()
+                    ->minValue(0)
+                    ->default(0)
+                    ->helperText('× number of nights, charged once per booking. 0 = included in the base price.'),
+            ])
+            ->columns(3)
+            ->columnSpanFull()
+            ->addActionLabel('Add room type');
     }
 }

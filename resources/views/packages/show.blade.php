@@ -135,33 +135,40 @@
             </div>
         @endif
 
-        @php($schedules = $package->upcomingSchedules())
-        @if(count($schedules))
+        @if($package->upcomingDepartures->isNotEmpty())
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
                     <x-heroicon-o-calendar class="w-5 h-5 text-[#0071C2]" /> {{ __('مواعيد الرحلة') }}
                 </h2>
 
-                <div class="space-y-4">
-                    @foreach($schedules as $schedule)
-                        <div class="bg-[#FFFFFF] rounded-xl p-5">
-                            <div class="flex justify-between items-center flex-wrap gap-2 mb-3">
-                                <div>
-                                    <span class="font-bold">{{ __('كل') }} {{ t($schedule['day_label']) }}</span>
-                                    <span class="text-sm text-[#7C6A4F]">
-                                        ({{ __('أقرب موعد') }}: {{ $schedule['next_date']->translatedFormat('d M Y') }})
-                                    </span>
+                <div class="space-y-3">
+                    @foreach($package->upcomingDepartures as $departure)
+                        <div class="bg-[#FFFFFF] rounded-xl p-5 flex flex-wrap justify-between items-center gap-3 {{ $departure->isSoldOut() ? 'opacity-60' : '' }}">
+                            <div>
+                                <div class="font-bold">
+                                    {{ $departure->departure_date->translatedFormat('l d M Y') }}
+                                    @if($departure->return_date)
+                                        <span class="text-gray-400 mx-1">&larr;</span>
+                                        {{ $departure->return_date->translatedFormat('l d M Y') }}
+                                    @endif
                                 </div>
-                                @if($schedule['duration_text'])
-                                    <span class="text-sm text-gray-500">{{ t($schedule['duration_text']) }}</span>
+                                @if($package->duration_text && t($package->duration_text))
+                                    <div class="text-sm text-gray-500 mt-1">{{ t($package->duration_text) }}</div>
                                 @endif
                             </div>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach($schedule['dates'] as $date)
-                                    <span class="bg-[#0071C2] text-white text-xs px-3 py-1.5 rounded-full">
-                                        {{ $date->translatedFormat('d M') }}
+
+                            <div class="flex items-center gap-3">
+                                @if($departure->isSoldOut())
+                                    <span class="bg-red-600 text-white text-sm font-black px-4 py-2 rounded-full">Sold Out</span>
+                                @else
+                                    <span class="text-sm font-semibold {{ $departure->remainingSeats() <= 5 ? 'text-red-600' : 'text-emerald-700' }}">
+                                        {{ __('متبقي :count مكان', ['count' => $departure->remainingSeats()]) }}
                                     </span>
-                                @endforeach
+                                    <a href="{{ route('bookings.create', ['package' => $package, 'departure' => $departure->id]) }}"
+                                       class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-xl font-bold text-sm transition">
+                                        {{ __('احجز هذا الموعد') }}
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     @endforeach
@@ -169,7 +176,7 @@
             </div>
         @endif
 
-        @if(!empty($package->room_types))
+        @if($package->hotels->isEmpty() && !empty($package->room_types))
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
                     <x-heroicon-o-home class="w-5 h-5 text-[#0071C2]" /> {{ __('أنواع الغرف') }}
@@ -179,7 +186,7 @@
                         <p class="text-gray-700">
                             - {{ t($roomType['name'] ?? null) }}
                             @if(($roomType['extra_price'] ?? 0) > 0)
-                                {{ __('يتم اضافة :price جنيه للفرد في الليلة', ['price' => number_format($roomType['extra_price'])]) }}
+                                {{ __('يتم إضافة :price جنيه في الليلة', ['price' => number_format($roomType['extra_price'])]) }}
                             @else
                                 ({{ __('متضمن في السعر الأساسي') }})
                             @endif
@@ -215,26 +222,81 @@
             </div>
         @endif
 
-        @if(!empty($package->hotel_gallery))
+        @if($package->hotels->isNotEmpty())
             <div class="mb-10">
                 <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
-                    <x-heroicon-o-building-office-2 class="w-5 h-5 text-[#0071C2]" /> {{ __('صور الفندق') }}
+                    <x-heroicon-o-building-office-2 class="w-5 h-5 text-[#0071C2]" /> {{ __('الفنادق والأسعار') }}
                 </h2>
-                <div class="flex flex-nowrap gap-4 overflow-x-auto pb-2 snap-x snap-proximity" style="-webkit-overflow-scrolling: touch;">
-                    @foreach($package->hotel_gallery as $i => $path)
-                        <button type="button" onclick="openHotelLightbox({{ $i }})"
-                                class="relative shrink-0 w-56 h-40 md:w-64 md:h-48 snap-start rounded-xl overflow-hidden shadow-sm border-2 border-transparent hover:border-[#0071C2] transition">
-                            @if($isVideo($path))
-                                <video class="w-full h-full object-cover" muted preload="metadata">
-                                    <source src="{{ Storage::url($path) }}">
-                                </video>
-                                <span class="absolute inset-0 flex items-center justify-center bg-black/30">
-                                    <x-heroicon-s-play class="w-10 h-10 text-white" />
-                                </span>
-                            @else
-                                <img src="{{ Storage::url($path) }}" alt="{{ t($package->title) }}" class="w-full h-full object-cover">
+
+                <div class="space-y-6">
+                    @foreach($package->hotels as $h => $hotel)
+                        <div class="bg-[#FFFFFF] rounded-2xl p-5 md:p-6">
+                            <div class="flex flex-wrap justify-between items-start gap-4 mb-4">
+                                <div>
+                                    <h3 class="text-xl font-bold text-[#003580]">{{ t($hotel->name) }}</h3>
+                                    @if($hotel->stars)
+                                        <div class="flex items-center gap-0.5 mt-1">
+                                            @for($s = 0; $s < $hotel->stars; $s++)
+                                                <x-heroicon-s-star class="w-4 h-4 text-amber-400" />
+                                            @endfor
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-2xl font-black text-[#0071C2]">{{ number_format($hotel->price) }} EGP</div>
+                                    <div class="text-xs text-gray-500">{{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</div>
+                                </div>
+                            </div>
+
+                            @if($hotel->description && t($hotel->description))
+                                <p class="text-gray-700 leading-relaxed whitespace-pre-line mb-4">{{ t($hotel->description) }}</p>
                             @endif
-                        </button>
+
+                            @if(!empty($hotel->room_types))
+                                <div class="mb-4">
+                                    <div class="text-sm font-bold text-gray-700 mb-2">{{ __('أنواع الغرف') }}</div>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach($hotel->room_types as $roomType)
+                                            <span class="text-sm bg-[#F2F4F7] text-gray-700 px-3 py-1.5 rounded-full">
+                                                {{ t($roomType['name'] ?? null) }}
+                                                @if(($roomType['extra_price'] ?? 0) > 0)
+                                                    <span class="font-bold text-[#0071C2]">+{{ number_format($roomType['extra_price']) }} {{ __('جنيه لليلة') }}</span>
+                                                @else
+                                                    <span class="text-gray-500">({{ __('متضمن في السعر الأساسي') }})</span>
+                                                @endif
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if(!empty($hotel->gallery))
+                                <div class="flex flex-nowrap gap-4 overflow-x-auto pb-2 mb-4 snap-x snap-proximity" style="-webkit-overflow-scrolling: touch;">
+                                    @foreach($hotel->gallery as $i => $path)
+                                        <button type="button" onclick="openHotelLightbox({{ $h }}, {{ $i }})"
+                                                class="relative shrink-0 w-56 h-40 md:w-64 md:h-48 snap-start rounded-xl overflow-hidden shadow-sm border-2 border-transparent hover:border-[#0071C2] transition">
+                                            @if($isVideo($path))
+                                                <video class="w-full h-full object-cover" muted preload="metadata">
+                                                    <source src="{{ Storage::url($path) }}">
+                                                </video>
+                                                <span class="absolute inset-0 flex items-center justify-center bg-black/30">
+                                                    <x-heroicon-s-play class="w-10 h-10 text-white" />
+                                                </span>
+                                            @else
+                                                <img src="{{ Storage::url($path) }}" alt="{{ t($hotel->name) }}" class="w-full h-full object-cover">
+                                            @endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            @unless($package->isSoldOut())
+                                <a href="{{ route('bookings.create', ['package' => $package, 'hotel' => $hotel->id]) }}"
+                                   class="inline-block bg-[#0071C2] hover:bg-[#00499D] text-white px-6 py-2 rounded-xl font-bold text-sm transition">
+                                    {{ __('احجز في هذا الفندق') }}
+                                </a>
+                            @endunless
+                        </div>
                     @endforeach
                 </div>
             </div>
@@ -257,15 +319,50 @@
             </div>
         @endif
 
+        @if($package->extras->isNotEmpty())
+            <div class="mb-10">
+                <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
+                    <x-heroicon-o-sparkles class="w-5 h-5 text-[#0071C2]" /> {{ __('إضافات اختيارية') }}
+                </h2>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach($package->extras as $extra)
+                        <div class="bg-[#FFFFFF] rounded-2xl overflow-hidden shadow-sm flex flex-col">
+                            @if($extra->image && Storage::disk('public')->exists($extra->image))
+                                <img src="{{ Storage::url($extra->image) }}" alt="{{ t($extra->title) }}" class="h-40 w-full object-cover">
+                            @endif
+                            <div class="p-4 flex flex-col flex-1">
+                                <h3 class="font-bold text-[#003580]">{{ t($extra->title) }}</h3>
+                                @if($extra->description && t($extra->description))
+                                    <p class="text-sm text-gray-600 mt-1 whitespace-pre-line flex-1">{{ t($extra->description) }}</p>
+                                @endif
+                                <div class="mt-3 font-black text-[#0071C2]">
+                                    + {{ number_format($extra->price) }} EGP
+                                    <span class="text-xs font-normal text-gray-500">/ {{ $extra->isPerPerson() ? __('للفرد') : __('للحجز') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="text-xs text-gray-500 mt-2">{{ __('تقدر تضيف أي إضافة منهم وقت الحجز، وسعرها هيتضاف على سعر الفندق.') }}</p>
+            </div>
+        @endif
+
         <div class="border-t pt-8 flex flex-wrap justify-between items-center gap-4">
             <div>
-                <div class="text-3xl font-black text-[#0071C2]">{{ number_format($package->price) }} EGP</div>
+                @if($package->hotels->isNotEmpty())
+                    <div class="text-xs text-gray-400">{{ __('يبدأ من') }}</div>
+                @endif
+                <div class="text-3xl font-black text-[#0071C2]">{{ number_format($package->startingPrice()) }} EGP</div>
                 <div class="text-xs text-gray-500">{{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</div>
             </div>
-            <a href="{{ route('bookings.create', $package) }}"
-               class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold transition">
-                {{ __('احجز الآن') }}
-            </a>
+            @if($package->isSoldOut())
+                <span class="bg-red-600 text-white px-8 py-3 rounded-xl font-black">Sold Out</span>
+            @else
+                <a href="{{ route('bookings.create', $package) }}"
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold transition">
+                    {{ __('احجز الآن') }}
+                </a>
+            @endif
         </div>
     </section>
 
@@ -282,11 +379,12 @@
             goToSlide((currentSlide + delta + detailSlides.length) % detailSlides.length);
         }
 
-        const hotelGalleryItems = @json(collect($package->hotel_gallery ?? [])->map(fn ($path) => [
+        const hotelGalleries = @json($package->hotels->map(fn ($hotel) => collect($hotel->gallery ?? [])->map(fn ($path) => [
             'url' => Storage::url($path),
             'isVideo' => $isVideo($path),
-        ])->values());
+        ])->values())->values());
 
+        let hotelGalleryItems = [];
         let hotelLightboxIndex = 0;
 
         function renderHotelLightbox() {
@@ -299,7 +397,8 @@
                 : `<img src="${item.url}" class="max-w-full max-h-[85vh] rounded-xl object-contain">`;
         }
 
-        function openHotelLightbox(index) {
+        function openHotelLightbox(hotel, index) {
+            hotelGalleryItems = hotelGalleries[hotel] || [];
             hotelLightboxIndex = index;
             renderHotelLightbox();
             document.getElementById('hotelLightbox').classList.remove('hidden');

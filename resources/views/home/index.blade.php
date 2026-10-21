@@ -23,7 +23,7 @@
                 <div class="package-item"
                      data-category="{{ $package->category->slug }}"
                      data-featured="{{ $package->is_featured ? '1' : '0' }}"
-                     data-price="{{ $package->price }}"
+                     data-price="{{ $package->startingPrice() }}"
                      data-destination="{{ Str::lower(t($package->destination)) }}"
                      data-title="{{ Str::lower(t($package->title)) }}"
                      data-stars="{{ $package->stars ?? 0 }}"
@@ -32,7 +32,7 @@
                      data-beachfront="{{ $package->is_beachfront ? '1' : '0' }}"
                      data-kids-friendly="{{ $package->is_kids_friendly ? '1' : '0' }}"
                      data-day-use="{{ $package->is_day_use ? '1' : '0' }}"
-                     data-schedule-dates="{{ collect($package->upcomingSchedules())->flatMap(fn ($s) => $s['dates'])->map(fn ($d) => $d->toDateString())->implode(',') }}">
+                     data-schedule-dates="{{ $package->upcomingDepartures->reject->isSoldOut()->map(fn ($d) => $d->departure_date->toDateString())->implode(',') }}">
                     <x-package-card :package="$package" />
                 </div>
             @endforeach

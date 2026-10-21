@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Bookings\Tables;
 
+use App\Models\Booking;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -21,6 +22,15 @@ class BookingsTable
                     ->searchable(),
 
                 TextColumn::make('phone_number'),
+
+                TextColumn::make('hotel.name')
+                    ->label('Hotel')
+                    ->formatStateUsing(fn ($state) => t($state))
+                    ->placeholder('—'),
+
+                TextColumn::make('travellers')
+                    ->label('Seats')
+                    ->state(fn (Booking $record) => Booking::travellersCount($record->adults_count, $record->children_count)),
 
                 TextColumn::make('room_type')
                     ->label('Room Type')

@@ -19,27 +19,78 @@
                     <input value="{{ t($package->title) }}" class="w-full border rounded-lg p-2 bg-gray-100" readonly>
                 </div>
 
-                @if(!empty($package->room_types))
+                @if($package->hotels->isNotEmpty())
                     <div class="mb-4">
-                        <label class="block mb-2 font-semibold">{{ __('نوع الغرفة') }}</label>
-                        <select id="modal_room_type" onchange="updateEstimatedTotal()" class="w-full border rounded-lg p-2">
-                            <option value="" data-extra-price="0">{{ __('بدون ترقية غرفة') }}</option>
-                            @foreach($package->room_types as $room)
-                                <option value="{{ t($room['name'] ?? null) }}" data-extra-price="{{ $room['extra_price'] ?? 0 }}">
-                                    {{ t($room['name'] ?? null) }}
-                                    @if(($room['extra_price'] ?? 0) > 0)
-                                        (+{{ number_format($room['extra_price']) }} {{ __('جنيه لليلة') }})
-                                    @endif
-                                </option>
+                        <label class="block mb-2 font-semibold">{{ __('الفندق') }}</label>
+                        <div class="space-y-2">
+                            @foreach($package->hotels as $hotel)
+                                <label class="flex items-center justify-between gap-3 border rounded-lg p-3 cursor-pointer has-[:checked]:border-[#0071C2] has-[:checked]:bg-[#F2F4F7]">
+                                    <span class="flex items-center gap-2">
+                                        <input type="radio" name="package_hotel_id" value="{{ $hotel->id }}"
+                                               data-price="{{ (float) $hotel->price }}"
+                                               data-title="{{ t($hotel->name) }}"
+                                               onchange="renderRoomTypes()"
+                                               @checked($hotel->id === $selectedHotelId)>
+                                        <span class="font-semibold">{{ t($hotel->name) }}</span>
+                                        @if($hotel->stars)
+                                            <span class="text-amber-400 text-xs">{{ str_repeat('★', $hotel->stars) }}</span>
+                                        @endif
+                                    </span>
+                                    <span class="text-sm font-bold text-[#0071C2]">
+                                        {{ number_format($hotel->price) }} EGP
+                                        <span class="text-xs font-normal text-gray-500">/ {{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</span>
+                                    </span>
+                                </label>
                             @endforeach
-                        </select>
+                        </div>
                     </div>
                 @endif
 
-                <div class="mb-4">
-                    <label class="block mb-2 font-semibold">{{ __('التاريخ المفضل للرحلة') }}</label>
-                    <input type="date" id="trip_date" class="w-full border rounded-lg p-2">
+                {{-- Options are filled by renderRoomTypes() from the selected hotel's own room upgrades. --}}
+                <div id="roomTypeWrapper" class="mb-4 hidden">
+                    <label class="block mb-2 font-semibold">{{ __('نوع الغرفة') }}</label>
+                    <select id="modal_room_type" onchange="updateEstimatedTotal()" class="w-full border rounded-lg p-2"></select>
                 </div>
+
+                @if($package->upcomingDepartures->isNotEmpty())
+                    <div class="mb-4">
+                        <label class="block mb-2 font-semibold">{{ __('موعد الرحلة') }}</label>
+                        <div class="space-y-2">
+                            @foreach($package->upcomingDepartures as $departure)
+                                @php
+                                    $soldOut = $departure->isSoldOut();
+                                @endphp
+                                <label class="flex items-center justify-between gap-3 border rounded-lg p-3 {{ $soldOut ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer has-[:checked]:border-[#0071C2] has-[:checked]:bg-[#F2F4F7]' }}">
+                                    <span class="flex items-center gap-2">
+                                        <input type="radio" name="package_departure_id" value="{{ $departure->id }}"
+                                               data-remaining="{{ $departure->remainingSeats() }}"
+                                               onchange="updateSeatsLimit()"
+                                               @disabled($soldOut)
+                                               @checked(! $soldOut && $departure->id === $selectedDepartureId)>
+                                        <span class="font-semibold">
+                                            {{ $departure->departure_date->translatedFormat('d M Y') }}
+                                            @if($departure->return_date)
+                                                &larr; {{ $departure->return_date->translatedFormat('d M Y') }}
+                                            @endif
+                                        </span>
+                                    </span>
+                                    @if($soldOut)
+                                        <span class="bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full">Sold Out</span>
+                                    @else
+                                        <span class="text-xs font-semibold text-emerald-700">{{ __('متبقي :count مكان', ['count' => $departure->remainingSeats()]) }}</span>
+                                    @endif
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <div class="mb-4">
+                        <label class="block mb-2 font-semibold">{{ __('التاريخ المفضل للرحلة') }}</label>
+                        <input type="date" id="trip_date" class="w-full border rounded-lg p-2">
+                    </div>
+                @endif
+
+                <p id="seatsLimitNote" class="hidden mb-4 text-sm rounded-lg p-3 bg-amber-50 text-amber-800"></p>
 
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <div>
@@ -59,6 +110,36 @@
                 @endif
 
                 <div id="modal_children_ages_container" class="space-y-2 mb-4"></div>
+
+                @if($package->extras->isNotEmpty())
+                    <div class="mb-4">
+                        <label class="block mb-2 font-semibold">{{ __('إضافات اختيارية') }}</label>
+                        <div class="space-y-2">
+                            @foreach($package->extras as $extra)
+                                <label class="flex items-center gap-3 border rounded-lg p-3 cursor-pointer has-[:checked]:border-[#0071C2] has-[:checked]:bg-[#F2F4F7]">
+                                    <input type="checkbox" name="extra_ids" value="{{ $extra->id }}"
+                                           data-price="{{ (float) $extra->price }}"
+                                           data-per-person="{{ $extra->isPerPerson() ? '1' : '0' }}"
+                                           data-title="{{ t($extra->title) }}"
+                                           onchange="updateEstimatedTotal()">
+                                    @if($extra->image && Storage::disk('public')->exists($extra->image))
+                                        <img src="{{ Storage::url($extra->image) }}" alt="{{ t($extra->title) }}" class="w-14 h-14 rounded-lg object-cover shrink-0">
+                                    @endif
+                                    <span class="flex-1">
+                                        <span class="block font-semibold">{{ t($extra->title) }}</span>
+                                        @if($extra->description && t($extra->description))
+                                            <span class="block text-xs text-gray-500">{{ t($extra->description) }}</span>
+                                        @endif
+                                    </span>
+                                    <span class="text-sm font-bold text-[#0071C2] shrink-0">
+                                        +{{ number_format($extra->price) }} EGP
+                                        <span class="block text-xs font-normal text-gray-500">{{ $extra->isPerPerson() ? __('للفرد') : __('للحجز') }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 <div class="mb-4">
                     <label class="block mb-2 font-semibold">{{ __('الاسم بالكامل') }}</label>
@@ -80,7 +161,7 @@
                     <textarea id="notes" rows="3" class="w-full border rounded-lg p-2" placeholder="{{ __('أي تفاصيل إضافية حابب تقولهالنا؟ (اختياري)') }}"></textarea>
                 </div>
 
-                <p id="priceBreakdown" class="text-xs text-gray-500 mb-2"></p>
+                <ul id="priceBreakdown" class="text-xs text-gray-500 mb-2 space-y-1"></ul>
 
                 <div class="flex items-center justify-between bg-[#F2F4F7] rounded-lg p-4 mb-4">
                     <span class="font-semibold text-gray-700">{{ __('الإجمالي التقديري') }}</span>
@@ -96,12 +177,28 @@
                     <p class="text-xs text-gray-400 text-center mt-2">{{ __('اختياري — تقدر برضه تدفع لاحقًا عن طريق التحويل البنكي') }}</p>
                 </div>
 
-                <button id="submitBtn" class="bg-[#0071C2] text-white w-full py-3 rounded-lg font-bold">
-                    {{ __('تأكيد الحجز') }}
-                </button>
+                @if($package->isSoldOut())
+                    <div class="bg-red-600 text-white text-center w-full py-3 rounded-lg font-black">
+                        Sold Out — {{ __('كل مواعيد هذه الرحلة كاملة العدد') }}
+                    </div>
+                @else
+                    <button id="submitBtn" class="bg-[#0071C2] text-white w-full py-3 rounded-lg font-bold">
+                        {{ __('تأكيد الحجز') }}
+                    </button>
+                @endif
             </form>
         </div>
     </section>
+
+    @php
+        $roomTypesByHotel = $package->hotels
+            ->mapWithKeys(fn ($hotel) => [$hotel->id => $package->roomTypesFor($hotel)])
+            ->put('package', $package->hotels->isEmpty() ? $package->roomTypesFor(null) : [])
+            ->map(fn ($rooms) => collect($rooms)->map(fn ($room) => [
+                'name' => t($room['name'] ?? null),
+                'extra_price' => (float) ($room['extra_price'] ?? 0),
+            ])->values());
+    @endphp
 
     <script>
         const currentPackageId = {{ $package->id }};
@@ -114,13 +211,75 @@
         const nightsUnitLabel = @json(__('ليالي'));
         const perAdultLabel = @json(__('سعر الفرد'));
         const roomUpgradeLabel = @json(__('ترقية الغرفة'));
+        const noUpgradeLabel = @json(__('بدون ترقية غرفة'));
+        const perNightUnitLabel = @json(__('جنيه لليلة'));
+
+        // Room upgrades belong to each hotel; 'package' holds the fallback list for packages without hotels.
+        const roomTypesByHotel = @json($roomTypesByHotel);
+
+        function renderRoomTypes() {
+            const hotel = checkedValue('package_hotel_id');
+            const rooms = roomTypesByHotel[hotel ? hotel.value : 'package'] || [];
+            const select = document.getElementById('modal_room_type');
+
+            select.innerHTML = '';
+            select.appendChild(new Option(noUpgradeLabel, ''));
+            select.options[0].dataset.extraPrice = '0';
+
+            rooms.forEach((room) => {
+                const label = room.extra_price > 0
+                    ? `${room.name} (+${room.extra_price.toLocaleString()} ${perNightUnitLabel})`
+                    : room.name;
+                const option = new Option(label, room.name);
+                option.dataset.extraPrice = room.extra_price;
+                select.appendChild(option);
+            });
+
+            document.getElementById('roomTypeWrapper').classList.toggle('hidden', rooms.length === 0);
+            updateEstimatedTotal();
+        }
+
+        const adultsLabel = @json(__('بالغين'));
+        const childrenLabel = @json(__('أطفال'));
+        const travellersLabel = @json(__('أفراد'));
 
         const guests = (typeof guestsSelection !== 'undefined' && guestsSelection) ? guestsSelection : null;
         document.getElementById('modal_adults_count').value = guests ? guests.adults : 2;
         document.getElementById('modal_children_count').value = guests ? guests.children : 0;
 
         const tripDateInput = document.getElementById('trip_date');
-        tripDateInput.min = new Date().toISOString().split('T')[0];
+        if (tripDateInput) tripDateInput.min = new Date().toISOString().split('T')[0];
+
+        const seatsLimitTemplate = @json(__('المتبقي في هذا الموعد :count أماكن فقط (بالغين + أطفال).'));
+
+        function checkedValue(name) {
+            const input = document.querySelector(`input[name="${name}"]:checked`);
+            return input || null;
+        }
+
+        // Travellers (adults + children) can't exceed the seats left on the chosen date.
+        function updateSeatsLimit() {
+            const departure = checkedValue('package_departure_id');
+            const note = document.getElementById('seatsLimitNote');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (!submitBtn) return;
+
+            if (!departure) {
+                note.classList.add('hidden');
+                submitBtn.disabled = false;
+                return;
+            }
+
+            const remaining = parseInt(departure.dataset.remaining, 10);
+            const adults = parseInt(document.getElementById('modal_adults_count').value || '0', 10);
+            const children = parseInt(document.getElementById('modal_children_count').value || '0', 10);
+            const tooMany = Math.max(1, adults + children) > remaining;
+
+            note.textContent = seatsLimitTemplate.replace(':count', remaining);
+            note.classList.toggle('hidden', !tooMany);
+            submitBtn.disabled = tooMany;
+        }
 
         function showBookingAlert(message, isError) {
             const alertBox = document.getElementById('bookingAlert');
@@ -129,8 +288,36 @@
             alertBox.classList.add(isError ? 'bg-red-100' : 'bg-emerald-100', isError ? 'text-red-700' : 'text-emerald-700');
         }
 
+        function travellersCount() {
+            const adults = parseInt(document.getElementById('modal_adults_count').value || '0', 10);
+            const children = parseInt(document.getElementById('modal_children_count').value || '0', 10);
+            return Math.max(1, adults + children);
+        }
+
+        // Each ticked extra: its price once per booking, or × travellers when charged per person.
+        function selectedExtras() {
+            const travellers = travellersCount();
+            return Array.from(document.querySelectorAll('input[name="extra_ids"]:checked')).map((input) => {
+                const price = parseFloat(input.dataset.price);
+                const perPerson = input.dataset.perPerson === '1';
+                return {
+                    id: parseInt(input.value, 10),
+                    title: input.dataset.title,
+                    price,
+                    perPerson,
+                    total: perPerson ? price * travellers : price,
+                };
+            });
+        }
+
+        function selectedNightlyOrPersonPrice() {
+            const hotel = checkedValue('package_hotel_id');
+            return hotel ? parseFloat(hotel.dataset.price) : currentPackagePrice;
+        }
+
         function adultBasePrice() {
-            return currentPriceType === 'per_night' ? currentPackagePrice * currentPackageNights : currentPackagePrice;
+            const price = selectedNightlyOrPersonPrice();
+            return currentPriceType === 'per_night' ? price * currentPackageNights : price;
         }
 
         function selectedRoomExtraPrice() {
@@ -185,29 +372,57 @@
             const roomExtra = selectedRoomExtraPrice();
             const roomUpgrade = roomUpgradeCost();
 
-            const breakdownLines = [];
-            if (currentPriceType === 'per_night') {
-                breakdownLines.push(`${currentPackagePrice.toLocaleString()} EGP × ${currentPackageNights} ${nightsUnitLabel} = ${adultPrice.toLocaleString()} EGP (${perAdultLabel})`);
-            }
-            if (roomExtra > 0) {
-                breakdownLines.push(`${roomExtra.toLocaleString()} EGP × ${currentPackageNights} ${nightsUnitLabel} = ${roomUpgrade.toLocaleString()} EGP (${roomUpgradeLabel})`);
-            }
-            document.getElementById('priceBreakdown').textContent = breakdownLines.join(' — ');
-
             let childrenTotal = 0;
             document.querySelectorAll('.child-age-input').forEach((input) => {
                 const age = parseInt(input.value, 10);
                 if (!isNaN(age)) childrenTotal += childPriceForAge(age, adultPrice);
             });
 
-            const total = (adults * adultPrice) + roomUpgrade + childrenTotal;
+            const extras = selectedExtras();
+            const extrasTotal = extras.reduce((sum, extra) => sum + extra.total, 0);
+
+            const hotel = checkedValue('package_hotel_id');
+            const hotelName = hotel ? hotel.dataset.title : null;
+            const fmt = (value) => value.toLocaleString() + ' EGP';
+
+            const breakdownLines = [];
+            if (currentPriceType === 'per_night') {
+                breakdownLines.push(`${hotelName ? hotelName + ': ' : ''}${fmt(selectedNightlyOrPersonPrice())} × ${currentPackageNights} ${nightsUnitLabel} = ${fmt(adultPrice)} (${perAdultLabel})`);
+            } else if (hotelName) {
+                breakdownLines.push(`${hotelName}: ${fmt(adultPrice)} (${perAdultLabel})`);
+            }
+            breakdownLines.push(`${adults} ${adultsLabel} × ${fmt(adultPrice)} = ${fmt(adults * adultPrice)}`);
+            if (childrenTotal > 0) {
+                breakdownLines.push(`${childrenLabel}: ${fmt(childrenTotal)}`);
+            }
+            if (roomExtra > 0) {
+                breakdownLines.push(`${roomUpgradeLabel}: ${fmt(roomExtra)} × ${currentPackageNights} ${nightsUnitLabel} = ${fmt(roomUpgrade)}`);
+            }
+            extras.forEach((extra) => {
+                breakdownLines.push(extra.perPerson
+                    ? `+ ${extra.title}: ${fmt(extra.price)} × ${travellersCount()} ${travellersLabel} = ${fmt(extra.total)}`
+                    : `+ ${extra.title}: ${fmt(extra.total)}`);
+            });
+
+            const list = document.getElementById('priceBreakdown');
+            list.innerHTML = '';
+            breakdownLines.forEach((line) => {
+                const item = document.createElement('li');
+                item.textContent = line;
+                list.appendChild(item);
+            });
+
+            const total = (adults * adultPrice) + roomUpgrade + childrenTotal + extrasTotal;
             document.getElementById('estimatedTotalValue').textContent = total.toLocaleString() + ' EGP';
+
+            updateSeatsLimit();
         }
 
         async function submitBooking(event) {
             event.preventDefault();
 
             const submitBtn = document.getElementById('submitBtn');
+            if (!submitBtn || submitBtn.disabled) return;
             submitBtn.disabled = true;
 
             const childrenAges = Array.from(document.querySelectorAll('.child-age-input'))
@@ -215,6 +430,8 @@
                 .filter((age) => !isNaN(age));
 
             const roomTypeSelect = document.getElementById('modal_room_type');
+            const hotelInput = checkedValue('package_hotel_id');
+            const departureInput = checkedValue('package_departure_id');
 
             try {
                 const response = await fetch("{{ route('bookings.store') }}", {
@@ -226,11 +443,14 @@
                     },
                     body: JSON.stringify({
                         package_id: currentPackageId,
+                        package_hotel_id: hotelInput ? parseInt(hotelInput.value, 10) : null,
+                        package_departure_id: departureInput ? parseInt(departureInput.value, 10) : null,
+                        extra_ids: selectedExtras().map((extra) => extra.id),
                         customer_name: document.getElementById('customer_name').value,
                         phone_number: document.getElementById('phone_number').value,
                         email: document.getElementById('email').value || null,
                         room_type: roomTypeSelect ? (roomTypeSelect.value || null) : null,
-                        trip_date: document.getElementById('trip_date').value || null,
+                        trip_date: tripDateInput ? (tripDateInput.value || null) : null,
                         adults_count: parseInt(document.getElementById('modal_adults_count').value, 10) || null,
                         children_count: parseInt(document.getElementById('modal_children_count').value, 10) || null,
                         children_ages: childrenAges,
@@ -257,6 +477,7 @@
             }
         }
 
+        renderRoomTypes();
         renderChildAgeInputs();
     </script>
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreBookingRequest extends FormRequest
 {
@@ -15,6 +16,8 @@ class StoreBookingRequest extends FormRequest
     {
         return [
             'package_id'      => ['required', 'integer', 'exists:packages,id'],
+            'package_hotel_id' => ['nullable', 'integer', Rule::exists('package_hotels', 'id')->where('package_id', $this->input('package_id'))],
+            'package_departure_id' => ['nullable', 'integer', Rule::exists('package_departures', 'id')->where('package_id', $this->input('package_id'))],
             'customer_name'   => ['required', 'string', 'min:2', 'max:255'],
             'phone_number'    => ['required', 'string', 'regex:/^([0-9\s\-\+\(\)]*)$/', 'min:8', 'max:20'],
             'email'           => ['nullable', 'email', 'max:255'],
@@ -25,6 +28,8 @@ class StoreBookingRequest extends FormRequest
             'children_count'  => ['nullable', 'integer', 'min:0', 'max:50'],
             'children_ages'   => ['nullable', 'array', 'max:50'],
             'children_ages.*' => ['integer', 'min:0', 'max:17'],
+            'extra_ids'       => ['nullable', 'array', 'max:50'],
+            'extra_ids.*'     => ['integer', 'distinct', Rule::exists('package_extras', 'id')->where('package_id', $this->input('package_id'))],
             'notes'           => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -34,6 +39,8 @@ class StoreBookingRequest extends FormRequest
         return [
             'package_id.exists'   => 'The selected vacation package is invalid.',
             'phone_number.regex'  => 'Please enter a valid phone number.',
+            'package_hotel_id.exists' => __('برجاء اختيار فندق من فنادق الرحلة.'),
+            'package_departure_id.exists' => __('برجاء اختيار موعد من مواعيد الرحلة.'),
         ];
     }
 }

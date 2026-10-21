@@ -22,7 +22,7 @@ class HomeController extends Controller
         $dayUseCategory = Category::query()->active()->where('kind', Category::KIND_DAY_USE)->first();
 
         $packages = Package::query()
-            ->with('category')
+            ->with(['category', 'hotels', 'upcomingDepartures'])
             ->latest()
             ->get();
 

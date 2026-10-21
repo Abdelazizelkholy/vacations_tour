@@ -12,7 +12,7 @@ class PackageSeeder extends Seeder
     {
         $category = Category::where('slug', 'siwa')->first();
 
-        Package::updateOrCreate(
+        $package = Package::updateOrCreate(
             ['slug' => 'siwa-oasis-trip-4-days'],
             [
                 'category_id' => $category->id,
@@ -24,15 +24,8 @@ class PackageSeeder extends Seeder
                 'price_type' => 'per_person',
                 'nights' => 3,
                 'duration_text' => ['ar' => '4 أيام / 3 ليالي', 'en' => '4 Days / 3 Nights'],
-                'schedules' => [
-                    ['day' => 'thursday', 'duration_text' => ['ar' => '4 أيام / 3 ليالي', 'en' => '4 Days / 3 Nights']],
-                    ['day' => 'sunday', 'duration_text' => ['ar' => '4 أيام / 3 ليالي', 'en' => '4 Days / 3 Nights']],
-                ],
-                'room_types' => [
-                    ['name' => ['ar' => 'غرفة ستاندرد مطلة على الحديقة', 'en' => 'Standard Room - Garden View'], 'extra_price' => 0],
-                    ['name' => ['ar' => 'غرفة سوبريور مطلة على حمام السباحة', 'en' => 'Superior Room - Pool View'], 'extra_price' => 250],
-                    ['name' => ['ar' => 'غرفة سوبريور مطلة على الواحة', 'en' => 'Superior Room - Oasis View'], 'extra_price' => 350],
-                ],
+                // Room upgrades are set per hotel (see $hotels below).
+                'room_types' => null,
                 'description' => [
                     'ar' => 'رحلة 4 أيام / 3 ليالي إلى واحة سيوة الساحرة، تجمع بين استكشاف المعالم التاريخية والاستمتاع بالطبيعة الصحراوية والعيون الطبيعية الساخنة.',
                     'en' => 'A 4-day / 3-night trip to the enchanting Siwa Oasis, combining historical exploration with the desert scenery and natural hot springs.',
@@ -109,5 +102,7 @@ class PackageSeeder extends Seeder
                 'is_day_use' => false,
             ]
         );
+
+        $this->call(SiwaHotelsSeeder::class);
     }
 }
