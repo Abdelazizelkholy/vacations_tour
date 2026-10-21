@@ -6,6 +6,7 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Package;
 use App\Models\PackageDeparture;
+use App\Support\PaymentOptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -86,7 +87,13 @@ class BookingController extends Controller
                 ]),
                 'booking_id' => $booking->id,
                 'estimated_total' => $booking->estimated_total,
-                'pay_url' => $booking->estimated_total > 0 ? route('payments.initiate', $booking) : null,
+                // Where to send the customer next: Paymob checkout, or the InstaPay / bank details page.
+                'redirect_url' => match (true) {
+                    $booking->estimated_total <= 0 => null,
+                    $booking->payment_method === PaymentOptions::ONLINE => route('payments.initiate', $booking),
+                    PaymentOptions::isManual($booking->payment_method) => $booking->transferPageUrl(),
+                    default => null,
+                },
             ]);
         }
 

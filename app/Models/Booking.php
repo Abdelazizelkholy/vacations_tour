@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\URL;
 
 class Booking extends Model
 {
@@ -32,9 +33,12 @@ class Booking extends Model
         'children_ages',
         'extras',
         'estimated_total',
+        'payment_method',
         'payment_status',
         'paymob_order_id',
         'paid_at',
+        'payment_receipt',
+        'receipt_uploaded_at',
         'notes',
         'status',
         'admin_notes',
@@ -46,9 +50,29 @@ class Booking extends Model
         'extras' => 'array',
         'estimated_total' => 'decimal:2',
         'paid_at' => 'datetime',
+        'receipt_uploaded_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        // Admin marking a manual transfer as paid stamps the payment time.
+        static::saving(function (Booking $booking) {
+            if ($booking->isDirty('payment_status') && $booking->payment_status === 'paid' && ! $booking->paid_at) {
+                $booking->paid_at = now();
+            }
+        });
+    }
+
+    /**
+     * Customer-facing page with the InstaPay / bank details and the receipt
+     * upload. Signed so booking IDs can't be enumerated to see other bookings.
+     */
+    public function transferPageUrl(): string
+    {
+        return URL::signedRoute('bookings.payment', $this);
+    }
 
     /**
      * Get the package associated with the booking.

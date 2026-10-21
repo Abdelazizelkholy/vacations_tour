@@ -2,13 +2,16 @@
 
 namespace App\Filament\Resources\Bookings\Schemas;
 
+use App\Models\Booking;
 use App\Models\Package;
 use App\Models\PackageDeparture;
 use App\Models\PackageHotel;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use App\Support\PaymentOptions;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
 class BookingForm
@@ -87,9 +90,32 @@ class BookingForm
                     ->label('Estimated Total (EGP)')
                     ->disabled(),
 
-                TextInput::make('payment_status')
-                    ->label('Online Payment Status')
+                Select::make('payment_method')
+                    ->label('Payment Method')
+                    ->options(PaymentOptions::LABELS)
+                    ->placeholder('—')
                     ->disabled(),
+
+                Select::make('payment_status')
+                    ->label('Payment Status')
+                    ->options([
+                        'unpaid' => 'Unpaid',
+                        'pending' => 'Pending (receipt uploaded / awaiting Paymob)',
+                        'paid' => 'Paid',
+                        'failed' => 'Failed',
+                    ])
+                    ->helperText('For InstaPay / bank transfer: check the receipt, then set to "Paid".')
+                    ->required(),
+
+                TextEntry::make('payment_receipt')
+                    ->label('Transfer Receipt')
+                    ->state(fn (?Booking $record) => $record?->payment_receipt
+                        ? 'View receipt (uploaded ' . $record->receipt_uploaded_at?->diffForHumans() . ')'
+                        : 'No receipt uploaded')
+                    ->url(fn (?Booking $record) => $record?->payment_receipt ? route('admin.bookings.receipt', $record) : null)
+                    ->openUrlInNewTab()
+                    ->color(fn (?Booking $record) => $record?->payment_receipt ? 'primary' : 'gray')
+                    ->visible(fn (?Booking $record) => PaymentOptions::isManual($record?->payment_method)),
 
                 Textarea::make('notes')
                     ->label('Customer Notes')

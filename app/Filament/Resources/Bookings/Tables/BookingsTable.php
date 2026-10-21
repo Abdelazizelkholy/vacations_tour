@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Bookings\Tables;
 
 use App\Models\Booking;
+use App\Support\PaymentOptions;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -51,6 +53,18 @@ class BookingsTable
                 TextColumn::make('status')
                     ->badge(),
 
+                TextColumn::make('payment_method')
+                    ->label('Method')
+                    ->formatStateUsing(fn (?string $state) => PaymentOptions::label($state))
+                    ->placeholder('—'),
+
+                IconColumn::make('payment_receipt')
+                    ->label('Receipt')
+                    ->state(fn (Booking $record) => filled($record->payment_receipt))
+                    ->boolean()
+                    ->url(fn (Booking $record) => $record->payment_receipt ? route('admin.bookings.receipt', $record) : null)
+                    ->openUrlInNewTab(),
+
                 TextColumn::make('payment_status')
                     ->label('Payment')
                     ->badge()
@@ -75,6 +89,10 @@ class BookingsTable
                         'confirmed' => 'Confirmed',
                         'cancelled' => 'Cancelled',
                     ]),
+
+                SelectFilter::make('payment_method')
+                    ->label('Payment Method')
+                    ->options(PaymentOptions::LABELS),
 
                 SelectFilter::make('payment_status')
                     ->label('Payment')

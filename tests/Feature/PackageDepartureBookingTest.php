@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Package;
 use App\Models\PackageDeparture;
 use App\Models\PackageHotel;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -26,6 +27,9 @@ class PackageDepartureBookingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // These tests cover seats/pricing; payment method choice is covered in PaymentMethodsTest.
+        Setting::setMany(['payment_online_enabled' => false]);
 
         $category = Category::create(['name' => ['ar' => 'سيوة'], 'slug' => 'siwa', 'kind' => Category::KIND_NORMAL, 'is_active' => true]);
 

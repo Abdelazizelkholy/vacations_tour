@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Services\PaymobService;
+use App\Support\PaymentOptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -12,6 +13,8 @@ class PaymentController extends Controller
     public function initiate(Booking $booking, PaymobService $paymob)
     {
         abort_if(! $booking->estimated_total || (float) $booking->estimated_total <= 0, 422, 'This booking has no payable amount.');
+        abort_if($booking->payment_status === 'paid', 422, 'This booking is already paid.');
+        abort_if(PaymentOptions::isManual($booking->payment_method), 422, 'This booking is paid by transfer, not online.');
 
         $checkoutUrl = $paymob->checkoutUrlFor($booking);
 

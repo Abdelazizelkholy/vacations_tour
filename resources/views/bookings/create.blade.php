@@ -168,14 +168,37 @@
                     <span id="estimatedTotalValue" class="text-xl font-black text-[#0071C2]">0 EGP</span>
                 </div>
 
-                <div id="bookingAlert" class="hidden mb-4 text-sm rounded-lg p-3"></div>
+                @if(!empty($paymentMethods))
+                    @php
+                        $paymentIcons = [
+                            \App\Support\PaymentOptions::ONLINE => 'heroicon-o-credit-card',
+                            \App\Support\PaymentOptions::INSTAPAY => 'heroicon-o-device-phone-mobile',
+                            \App\Support\PaymentOptions::BANK_TRANSFER => 'heroicon-o-building-library',
+                        ];
+                        $paymentHints = [
+                            \App\Support\PaymentOptions::ONLINE => __('هتتحول لصفحة دفع آمنة بعد تأكيد الحجز'),
+                            \App\Support\PaymentOptions::INSTAPAY => __('هتظهرلك بيانات التحويل بعد تأكيد الحجز'),
+                            \App\Support\PaymentOptions::BANK_TRANSFER => __('هتظهرلك بيانات الحساب بعد تأكيد الحجز'),
+                        ];
+                    @endphp
+                    <div class="mb-4">
+                        <label class="block mb-2 font-semibold">{{ __('طريقة الدفع') }}</label>
+                        <div class="space-y-2">
+                            @foreach($paymentMethods as $i => $method)
+                                <label class="flex items-center gap-3 border rounded-lg p-3 cursor-pointer has-[:checked]:border-[#0071C2] has-[:checked]:bg-[#F2F4F7]">
+                                    <input type="radio" name="payment_method" value="{{ $method }}" @checked($i === 0)>
+                                    <x-dynamic-component :component="$paymentIcons[$method]" class="w-6 h-6 text-[#0071C2] shrink-0" />
+                                    <span>
+                                        <span class="block font-semibold">{{ \App\Support\PaymentOptions::label($method) }}</span>
+                                        <span class="block text-xs text-gray-500">{{ $paymentHints[$method] }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
-                <div id="payOnlineSection" class="hidden mb-4">
-                    <a id="payOnlineLink" href="#" class="block text-center bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-lg font-bold">
-                        {{ __('ادفع أونلاين الآن') }}
-                    </a>
-                    <p class="text-xs text-gray-400 text-center mt-2">{{ __('اختياري — تقدر برضه تدفع لاحقًا عن طريق التحويل البنكي') }}</p>
-                </div>
+                <div id="bookingAlert" class="hidden mb-4 text-sm rounded-lg p-3"></div>
 
                 @if($package->isSoldOut())
                     <div class="bg-red-600 text-white text-center w-full py-3 rounded-lg font-black">
@@ -446,6 +469,7 @@
                         package_hotel_id: hotelInput ? parseInt(hotelInput.value, 10) : null,
                         package_departure_id: departureInput ? parseInt(departureInput.value, 10) : null,
                         extra_ids: selectedExtras().map((extra) => extra.id),
+                        payment_method: checkedValue('payment_method') ? checkedValue('payment_method').value : null,
                         customer_name: document.getElementById('customer_name').value,
                         phone_number: document.getElementById('phone_number').value,
                         email: document.getElementById('email').value || null,
@@ -462,13 +486,15 @@
 
                 if (response.ok) {
                     showBookingAlert(data.message, false);
-                    document.getElementById('bookingForm').reset();
                     submitBtn.classList.add('hidden');
 
-                    if (data.pay_url) {
-                        document.getElementById('payOnlineLink').href = data.pay_url;
-                        document.getElementById('payOnlineSection').classList.remove('hidden');
+                    // Online → Paymob checkout; InstaPay / bank → page with the transfer details.
+                    if (data.redirect_url) {
+                        window.location.href = data.redirect_url;
+                        return;
                     }
+
+                    document.getElementById('bookingForm').reset();
                 } else {
                     showBookingAlert(data.message ?? '{{ __('حدث خطأ، برجاء المحاولة مرة أخرى.') }}', true);
                 }

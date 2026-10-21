@@ -9,6 +9,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PastTripController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\TransferPaymentController;
 use Illuminate\Support\Facades\Route;
 
 // Home / Landing Page
@@ -34,6 +35,11 @@ Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.st
 Route::get('/bookings/{booking}/pay', [PaymentController::class, 'initiate'])->name('payments.initiate');
 Route::post('/webhooks/paymob', [PaymentController::class, 'webhook'])->name('payments.webhook');
 Route::get('/payments/{booking}/return', [PaymentController::class, 'return'])->name('payments.return');
+
+// InstaPay / Bank Transfer (signed links, see Booking::transferPageUrl())
+Route::get('/bookings/{booking}/transfer', [TransferPaymentController::class, 'show'])->middleware('signed')->name('bookings.payment');
+Route::post('/bookings/{booking}/transfer', [TransferPaymentController::class, 'uploadReceipt'])->middleware(['signed', 'throttle:10,1'])->name('bookings.payment.receipt');
+Route::get('/booking-receipts/{booking}', [TransferPaymentController::class, 'receipt'])->name('admin.bookings.receipt');
 
 // Contact Us Routes
 Route::get('/contact', [ContactController::class, 'create'])->name('contact.index');

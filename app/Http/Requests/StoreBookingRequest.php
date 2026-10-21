@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PaymentOptions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,6 +32,7 @@ class StoreBookingRequest extends FormRequest
             'extra_ids'       => ['nullable', 'array', 'max:50'],
             'extra_ids.*'     => ['integer', 'distinct', Rule::exists('package_extras', 'id')->where('package_id', $this->input('package_id'))],
             'notes'           => ['nullable', 'string', 'max:1000'],
+            'payment_method'  => [Rule::requiredIf(fn () => PaymentOptions::enabled() !== []), 'nullable', Rule::in(PaymentOptions::enabled())],
         ];
     }
 
@@ -41,6 +43,8 @@ class StoreBookingRequest extends FormRequest
             'phone_number.regex'  => 'Please enter a valid phone number.',
             'package_hotel_id.exists' => __('برجاء اختيار فندق من فنادق الرحلة.'),
             'package_departure_id.exists' => __('برجاء اختيار موعد من مواعيد الرحلة.'),
+            'payment_method.required' => __('برجاء اختيار طريقة الدفع.'),
+            'payment_method.in' => __('برجاء اختيار طريقة الدفع.'),
         ];
     }
 }
