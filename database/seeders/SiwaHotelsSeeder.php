@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Package;
 use App\Models\PackageExtra;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -12,8 +13,8 @@ use Illuminate\Support\Facades\File;
  * from the "All Hotels" price sheet (Siwa tab). Each trip gets the shared
  * programme/description from PackageSeeder, its single hotel (seasonal
  * double/triple + single prices per person for the 4 days / 3 nights trip,
- * photos, room upgrades), the optional extras, and weekly Thursday departures
- * until the end of January (LAST_DEPARTURE) — only on the dates the hotel is available.
+ * photos, room upgrades), the optional extras, and two departures a week —
+ * Thursday and Sunday — until LAST_DEPARTURE, only on the dates the hotel is available.
  *
  * Re-running it updates trips in place (matched by slug siwa-<hotel>); the
  * trip's hotel/extras are matched by Arabic name, and missing dates are added.
@@ -22,10 +23,12 @@ class SiwaHotelsSeeder extends Seeder
 {
     private const IMAGES_DIR = 'hotels/siwa';
 
-    /** Trips run every Thursday until the end of January. */
-    private const LAST_DEPARTURE = '2027-01-31';
+    /** Trips leave every Thursday and Sunday, the last one on 4 Feb 2027. */
+    private const DEPARTURE_DAYS = [CarbonInterface::THURSDAY, CarbonInterface::SUNDAY];
 
-    private const NOTE_HIACE ='الهاي إس بزيادة 1000 جنيه للفرد.';
+    private const LAST_DEPARTURE = '2027-02-04';
+
+    private const NOTE_HIACE = 'الهاي إس بزيادة 1000 جنيه للفرد.';
 
     private const NOTE_HIACE_EN = 'Hi-Ace transport: +1,000 EGP per person.';
 
@@ -90,7 +93,8 @@ class SiwaHotelsSeeder extends Seeder
                 'ar' => 'رحلة سيوة - '.($isCamp ? '' : 'فندق ').$hotel['name']['ar'],
                 'en' => 'Siwa Trip – '.$hotel['name']['en'],
             ],
-            'image_path' => $gallery[0],
+            // Homepage card shows the hotel; the trip page then adds the Siwa scenery.
+            'image_path' => $hotel['gallery'][0] ?? $gallery[0],
             'gallery' => $gallery,
             'stars' => $hotel['stars'] ?? null,
             'price' => $hotel['price'],
@@ -106,13 +110,13 @@ class SiwaHotelsSeeder extends Seeder
         }
         $package->extras()->whereNotIn('id', $keptExtraIds)->get()->each->delete();
 
-        // Bus every Thursday 10 PM from Abdel Moneim Riad, back on Sunday (4 days / 3 nights) —
-        // only the Thursdays this hotel can be booked for.
+        // Bus every Thursday and Sunday at 10 PM from Abdel Moneim Riad, back 3 days later
+        // (4 days / 3 nights) — only the dates this hotel can be booked for. Starts tomorrow.
         $hotelModel = $package->hotels()->findOrFail($hotelId);
-        $departure = today()->isThursday() ? today() : today()->next('thursday');
 
-        for (; $departure->lte(self::LAST_DEPARTURE); $departure = $departure->copy()->addWeek()) {
-            if ($hotelModel->isAvailableOn($departure)
+        for ($departure = today()->addDay(); $departure->lte(self::LAST_DEPARTURE); $departure = $departure->copy()->addDay()) {
+            if (in_array($departure->dayOfWeek, self::DEPARTURE_DAYS, true)
+                && $hotelModel->isAvailableOn($departure)
                 && $package->departures()->whereDate('departure_date', $departure)->doesntExist()) {
                 $package->departures()->create([
                     'departure_date' => $departure,
