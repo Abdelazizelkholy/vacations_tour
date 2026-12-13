@@ -218,10 +218,52 @@ class PackageForm
                             ]),
 
                         TextInput::make('price')
-                            ->label(fn (callable $get) => $get('../../price_type') === 'per_night' ? 'Price per Person / Night (EGP)' : 'Price per Person (EGP)')
+                            ->label(fn (callable $get) => $get('../../price_type') === 'per_night' ? 'Price per Person / Night — Double/Triple (EGP)' : 'Price per Person — Double/Triple (EGP)')
                             ->numeric()
                             ->minValue(0)
                             ->required(),
+
+                        TextInput::make('single_price')
+                            ->label('Single Room Price per Person (EGP)')
+                            ->helperText('Leave empty if single rooms aren\'t offered.')
+                            ->numeric()
+                            ->minValue(0),
+
+                        Repeater::make('seasons')
+                            ->label('Seasonal Prices')
+                            ->helperText('Prices by trip date. Once you add any period, the hotel can only be booked for trips leaving inside one of these periods — dates outside them show the hotel as unavailable. Leave empty to use the prices above for every date.')
+                            ->schema([
+                                DatePicker::make('from')
+                                    ->label('From')
+                                    ->required(),
+
+                                DatePicker::make('to')
+                                    ->label('To')
+                                    ->afterOrEqual('from')
+                                    ->required(),
+
+                                TextInput::make('price')
+                                    ->label('Double/Triple per Person')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->required(fn (callable $get) => $get('available') !== false),
+
+                                TextInput::make('single_price')
+                                    ->label('Single per Person')
+                                    ->helperText('Empty = no single rooms in this period.')
+                                    ->numeric()
+                                    ->minValue(0),
+
+                                Toggle::make('available')
+                                    ->label('Available')
+                                    ->default(true)
+                                    ->inline(false),
+                            ])
+                            ->columns(5)
+                            ->columnSpanFull()
+                            ->collapsible()
+                            ->itemLabel(fn (array $state) => trim(($state['from'] ?? '').' → '.($state['to'] ?? '')))
+                            ->addActionLabel('Add price period'),
 
                         Textarea::make('description.ar')
                             ->label('Description (Arabic)'),
@@ -438,9 +480,15 @@ class PackageForm
                     ->numeric()
                     ->minValue(0)
                     ->default(0)
-                    ->helperText('× number of nights, charged once per booking. 0 = included in the base price.'),
+                    ->helperText('× number of nights. 0 = included in the base price.'),
+
+                Toggle::make('per_person')
+                    ->label('Charged per adult')
+                    ->helperText('Off = once per booking (per room).')
+                    ->default(false)
+                    ->inline(false),
             ])
-            ->columns(3)
+            ->columns(4)
             ->columnSpanFull()
             ->addActionLabel('Add room type');
     }

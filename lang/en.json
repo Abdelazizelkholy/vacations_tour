@@ -188,5 +188,18 @@
     "للحجز": "per booking",
     "أطفال": "Children",
     "أفراد": "travellers",
-    "تقدر تضيف أي إضافة منهم وقت الحجز، وسعرها هيتضاف على سعر الفندق.": "You can add any of these when booking — their price is added on top of the hotel price."
+    "تقدر تضيف أي إضافة منهم وقت الحجز، وسعرها هيتضاف على سعر الفندق.": "You can add any of these when booking — their price is added on top of the hotel price.",
+    "الفندق ده مش متاح في الموعد اللي اخترته، برجاء اختيار فندق أو موعد تاني.": "This hotel isn't available on the date you chose. Please pick another hotel or date.",
+    "الغرفة الفردية مش متاحة في الفندق ده في الموعد اللي اخترته.": "Single rooms aren't available at this hotel on the date you chose.",
+    "غير متاح في هذا الموعد": "Not available on this date",
+    "نوع الإقامة": "Room occupancy",
+    "غرفة دبل / تريبل": "Double / Triple room",
+    "غرفة سنجل (فردية)": "Single room",
+    "جنيه للفرد في الليلة": "EGP per person / night",
+    "سنجل": "Single",
+    "تبدأ من": "Starting from",
+    "غير متاح في المواعيد الحالية": "Not available on the current dates",
+    "الفترة": "Period",
+    "دبل / تريبل": "Double / Triple",
+    "غير متاح": "Not available"
 }

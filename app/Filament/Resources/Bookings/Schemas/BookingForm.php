@@ -55,6 +55,15 @@ class BookingForm
                     ->label('Requested Room Type')
                     ->disabled(),
 
+                Select::make('occupancy')
+                    ->label('Room Occupancy')
+                    ->options([
+                        PackageHotel::OCCUPANCY_DOUBLE => 'Double / Triple',
+                        PackageHotel::OCCUPANCY_SINGLE => 'Single',
+                    ])
+                    ->placeholder('—')
+                    ->disabled(),
+
                 DatePicker::make('trip_date')
                     ->label('Preferred Trip Date')
                     ->disabled(),

@@ -26,6 +26,7 @@ class Booking extends Model
         'phone_number',
         'email',
         'room_type',
+        'occupancy',
         'trip_date',
         'rooms_count',
         'adults_count',

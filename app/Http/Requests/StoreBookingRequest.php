@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\PackageHotel;
 use App\Support\PaymentOptions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,6 +24,7 @@ class StoreBookingRequest extends FormRequest
             'phone_number'    => ['required', 'string', 'regex:/^([0-9\s\-\+\(\)]*)$/', 'min:8', 'max:20'],
             'email'           => ['nullable', 'email', 'max:255'],
             'room_type'       => ['nullable', 'string', 'max:255'],
+            'occupancy'       => ['nullable', Rule::in([PackageHotel::OCCUPANCY_DOUBLE, PackageHotel::OCCUPANCY_SINGLE])],
             'trip_date'       => ['nullable', 'date'],
             'rooms_count'     => ['nullable', 'integer', 'min:1', 'max:20'],
             'adults_count'    => ['nullable', 'integer', 'min:0', 'max:50'],

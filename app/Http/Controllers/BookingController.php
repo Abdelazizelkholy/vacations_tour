@@ -6,6 +6,7 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Package;
 use App\Models\PackageDeparture;
+use App\Models\PackageHotel;
 use App\Support\PaymentOptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -32,6 +33,23 @@ class BookingController extends Controller
             throw ValidationException::withMessages(['room_type' => __('نوع الغرفة ده مش متاح في الفندق اللي اخترته.')]);
         }
 
+        // Hotel prices/availability depend on the trip date (seasons).
+        $tripDate = ! empty($data['package_departure_id'])
+            ? $package->departures()->find($data['package_departure_id'])?->departure_date
+            : null;
+
+        if ($hotel && ! $hotel->isAvailableOn($tripDate)) {
+            throw ValidationException::withMessages(['package_hotel_id' => __('الفندق ده مش متاح في الموعد اللي اخترته، برجاء اختيار فندق أو موعد تاني.')]);
+        }
+
+        $single = ($data['occupancy'] ?? null) === PackageHotel::OCCUPANCY_SINGLE;
+        if ($single && (! $hotel || $hotel->singlePriceFor($tripDate) === null)) {
+            throw ValidationException::withMessages(['occupancy' => __('الغرفة الفردية مش متاحة في الفندق ده في الموعد اللي اخترته.')]);
+        }
+        if ($hotel) {
+            $data['occupancy'] = $single ? PackageHotel::OCCUPANCY_SINGLE : PackageHotel::OCCUPANCY_DOUBLE;
+        }
+
         $extras = $package->extras->whereIn('id', $data['extra_ids'] ?? [])->values();
         $travellers = Booking::travellersCount($data['adults_count'] ?? null, $data['children_count'] ?? null);
 
@@ -42,6 +60,8 @@ class BookingController extends Controller
             $hotel,
             $extras,
             $travellers,
+            $tripDate,
+            $single,
         );
 
         $data['extras'] = $extras->isEmpty() ? null : $extras->map(fn ($extra) => [

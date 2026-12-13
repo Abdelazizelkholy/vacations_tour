@@ -16,19 +16,32 @@ class PackageSeeder extends Seeder
             ['slug' => 'siwa-oasis-trip-4-days'],
             [
                 'category_id' => $category->id,
-                'title' => ['ar' => 'رحلة سيوة', 'en' => 'Siwa Trip'],
+                'title' => ['ar' => 'رحلة سيوة 4 أيام / 3 ليالي', 'en' => 'Siwa Trip – 4 Days / 3 Nights'],
                 'destination' => ['ar' => 'واحة سيوة، مطروح', 'en' => 'Siwa Oasis, Matrouh'],
                 'image_path' => 'packages/siwa-1.jpg',
                 'gallery' => ['packages/siwa-1.jpg', 'packages/siwa-2.jpg'],
-                'price' => 5200,
+                // Fallback only — SiwaHotelsSeeder resets it to the cheapest hotel.
+                'price' => 4200,
                 'price_type' => 'per_person',
                 'nights' => 3,
                 'duration_text' => ['ar' => '4 أيام / 3 ليالي', 'en' => '4 Days / 3 Nights'],
                 // Room upgrades are set per hotel (see $hotels below).
                 'room_types' => null,
                 'description' => [
-                    'ar' => 'رحلة 4 أيام / 3 ليالي إلى واحة سيوة الساحرة، تجمع بين استكشاف المعالم التاريخية والاستمتاع بالطبيعة الصحراوية والعيون الطبيعية الساخنة.',
-                    'en' => 'A 4-day / 3-night trip to the enchanting Siwa Oasis, combining historical exploration with the desert scenery and natural hot springs.',
+                    'ar' => "رحلة 4 أيام / 3 ليالي إلى واحة سيوة الساحرة، تجمع بين استكشاف المعالم التاريخية والاستمتاع بالطبيعة الصحراوية والعيون الطبيعية الساخنة.\n\n"
+                        ."الرحلة تشمل:\n"
+                        ."• الانتقالات من وإلى القاهرة بالأتوبيس (كل خميس الساعة 10 مساءً من عبد المنعم رياض)\n"
+                        ."• الإقامة 3 ليالي بالفندق اللي تختاره\n"
+                        ."• 3 وجبات إفطار و3 وجبات عشاء\n"
+                        ."• جميع المزارات والرحلات الداخلية المذكورة بالبرنامج\n\n"
+                        ."الأسعار للفرد الواحد وبتختلف حسب الفندق وموعد الرحلة. السفر بالهاي إس متاح بزيادة 1000 جنيه للفرد.",
+                    'en' => "A 4-day / 3-night trip to the enchanting Siwa Oasis, combining historical exploration with the desert scenery and natural hot springs.\n\n"
+                        ."The trip includes:\n"
+                        ."• Bus transfers from and to Cairo (every Thursday at 10 PM from Abdel Moneim Riad)\n"
+                        ."• 3 nights at the hotel of your choice\n"
+                        ."• 3 breakfasts and 3 dinners\n"
+                        ."• All sightseeing and internal tours listed in the programme\n\n"
+                        ."Prices are per person and depend on the hotel and trip date. Hi-Ace transport is available for +1,000 EGP per person.",
                 ],
                 'itinerary' => [
                     [
@@ -54,8 +67,8 @@ class PackageSeeder extends Seeder
                         'day_title' => ['ar' => 'المعابد الأثرية وسفاري الصحراء', 'en' => 'Ancient Temples & Desert Safari'],
                         'image' => 'packages/siwa-dakrour.jpg',
                         'details' => [
-                            'ar' => "الإفطار بالفندق\nزيارة معبد أوراكل القديم في آمون\nزيارة قاعة تتويج الإسكندر ومقبرة جبل الموتى\nالاستعداد للسفاري بعربيات 4×4 للصحراء الغربية\nالتزحلق على الرمال ومشاهدة الغروب من أعلى نقطة بالصحراء\nتناول العشاء مع السواق بنقطة الشاي البدوي",
-                            'en' => "Breakfast at the hotel\nVisit the ancient Oracle Temple of Amun\nVisit Alexander's coronation hall and the Mountain of the Dead\nGet ready for a 4x4 safari into the Western Desert\nSandboarding and sunset from the highest dune\nDinner with the drivers at a Bedouin tea stop",
+                            'ar' => "الإفطار بالفندق\nزيارة معبد أوراكل القديم في آمون\nزيارة قاعة تتويج الإسكندر ومقبرة جبل الموتى\nسفاري بحر الرمال بعربيات 4×4 (اختياري)\nالتزحلق على الرمال ومشاهدة الغروب من أعلى نقطة بالصحراء (ضمن السفاري الاختياري)\nتخييم في الصحراء بعد السفاري (اختياري)",
+                            'en' => "Breakfast at the hotel\nVisit the ancient Oracle Temple of Amun\nVisit Alexander's coronation hall and the Mountain of the Dead\nGreat Sand Sea 4x4 safari (optional)\nSandboarding and sunset from the highest dune (part of the optional safari)\nDesert camping after the safari (optional)",
                         ],
                     ],
                     [
@@ -68,35 +81,16 @@ class PackageSeeder extends Seeder
                         ],
                     ],
                 ],
-                'accommodations' => [
-                    [
-                        'title' => ['ar' => 'الإقامة الاقتصادية', 'en' => 'Economy Stay'],
-                        'details' => [
-                            'ar' => 'إقامة بسيطة ومريحة في نزل محلي بقلب الواحة، تكييف هواء وإفطار يومي.',
-                            'en' => 'Simple, comfortable stay at a local guesthouse in the heart of the oasis, with air conditioning and daily breakfast.',
-                        ],
-                    ],
-                    [
-                        'title' => ['ar' => 'الإقامة الأساسية', 'en' => 'Standard Stay'],
-                        'details' => [
-                            'ar' => 'إقامة في نزل بيئي (Eco-Lodge) بطراز سيوي تقليدي، مع تكييف هواء وإفطار يومي وحديقة خاصة.',
-                            'en' => 'Stay at a traditional Siwan-style eco-lodge, with air conditioning, daily breakfast, and a private garden.',
-                        ],
-                    ],
-                    [
-                        'title' => ['ar' => 'الإقامة المميزة', 'en' => 'Premium Stay'],
-                        'details' => [
-                            'ar' => 'إقامة مميزة بنزل بيئي مطل على الواحة مع حمام سباحة طبيعي، إفطار وعشاء يوميًا وخدمة استقبال خاصة.',
-                            'en' => 'Premium stay at an eco-lodge overlooking the oasis with a natural swimming pool, daily breakfast and dinner, and a private welcome service.',
-                        ],
-                    ],
-                ],
+                // Real hotels (with prices & photos) replace the old generic accommodation tabs.
+                'accommodations' => [],
                 'is_featured' => true,
-                'stars' => 4,
-                'rating' => 5,
-                'review_count' => 128,
+                // Hotels range from camps to 5-star, so no single star rating; no real reviews yet.
+                'stars' => null,
+                'rating' => null,
+                'review_count' => null,
                 'has_aqua_park' => false,
-                'is_all_inclusive' => true,
+                // Half board (breakfast & dinner), not all-inclusive.
+                'is_all_inclusive' => false,
                 'is_beachfront' => false,
                 'is_kids_friendly' => true,
                 'is_day_use' => false,

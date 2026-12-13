@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -80,24 +81,36 @@ class Package extends Model
 
 
     /**
-     * The lowest price a customer can book at: the cheapest hotel when the
+     * The lowest price a customer can book at: the cheapest hotel (for its
+     * upcoming available dates, see PackageHotel::startingPriceFor()) when the
      * package has hotels, the package's own price otherwise.
      */
     public function startingPrice(): float
     {
-        $hotelPrices = $this->hotels->pluck('price');
+        $departures = $this->hotels->contains(fn (PackageHotel $hotel) => $hotel->hasSeasons())
+            ? ($this->relationLoaded('upcomingDepartures') ? $this->upcomingDepartures : $this->departures()->upcoming()->get())
+            : collect();
+
+        $hotelPrices = $this->hotels
+            ->map(fn (PackageHotel $hotel) => $hotel->startingPriceFor($departures))
+            ->filter(fn ($price) => $price !== null);
 
         return (float) ($hotelPrices->isNotEmpty() ? $hotelPrices->min() : $this->price);
     }
 
     /**
      * The base per-adult price for the whole trip (room upgrades excluded):
-     * the chosen hotel's price (or the package price when there's no hotel),
-     * multiplied by nights when price_type is per_night, or as-is otherwise.
+     * the chosen hotel's price for the trip date (its single-room price when
+     * $single and the hotel offers one), or the package price when there's
+     * no hotel — multiplied by nights when price_type is per_night.
      */
-    public function adultBasePrice(?PackageHotel $hotel = null): float
+    public function adultBasePrice(?PackageHotel $hotel = null, ?CarbonInterface $date = null, bool $single = false): float
     {
-        $price = (float) ($hotel ? $hotel->price : $this->price);
+        if ($hotel) {
+            $price = ($single ? $hotel->singlePriceFor($date) : null) ?? $hotel->priceFor($date);
+        } else {
+            $price = (float) $this->price;
+        }
 
         if ($this->price_type === 'per_night') {
             return $price * max(1, (int) $this->nights);
@@ -117,16 +130,18 @@ class Package extends Model
 
     /**
      * The total room-upgrade surcharge for the given room type (looked up in
-     * roomTypesFor($hotel)): its extra_price is a per-night rate for the room
-     * itself, multiplied by the package's number of nights, charged once for
-     * the whole booking — not per adult (0 if the room type isn't found).
+     * roomTypesFor($hotel)): its extra_price is a per-night rate multiplied by
+     * the package's number of nights — charged once for the whole booking, or
+     * per adult when the room type is marked per_person (0 if not found).
      */
-    public function roomUpgradeCost(?string $roomTypeName, ?PackageHotel $hotel = null): float
+    public function roomUpgradeCost(?string $roomTypeName, ?PackageHotel $hotel = null, int $adults = 1): float
     {
-        $extraPrice = collect($this->roomTypesFor($hotel))
-            ->first(fn ($room) => t($room['name'] ?? null) === $roomTypeName)['extra_price'] ?? 0;
+        $room = collect($this->roomTypesFor($hotel))
+            ->first(fn ($room) => t($room['name'] ?? null) === $roomTypeName);
 
-        return (float) $extraPrice * max(1, (int) $this->nights);
+        $cost = (float) ($room['extra_price'] ?? 0) * max(1, (int) $this->nights);
+
+        return ! empty($room['per_person']) ? $cost * max(1, $adults) : $cost;
     }
 
     /**
@@ -154,19 +169,21 @@ class Package extends Model
 
     /**
      * Estimated total for a booking: adults at the base per-person price
-     * (the chosen hotel's price), plus the chosen hotel's room upgrade charged
-     * once for the whole stay (not per adult), plus each child priced individually via
-     * childPriceFor(), plus the chosen extras (see PackageExtra::costFor()).
+     * (the chosen hotel's price for the trip date, single or double/triple),
+     * plus the chosen hotel's room upgrade (see roomUpgradeCost()), plus each
+     * child priced individually via childPriceFor() off the double/triple
+     * rate (children share a room), plus the chosen extras (see PackageExtra::costFor()).
      *
      * @param  iterable<PackageExtra>  $extras
      */
-    public function estimateTotal(int $adults, array $childrenAges, ?string $roomTypeName, ?PackageHotel $hotel = null, iterable $extras = [], int $travellers = 1): float
+    public function estimateTotal(int $adults, array $childrenAges, ?string $roomTypeName, ?PackageHotel $hotel = null, iterable $extras = [], int $travellers = 1, ?CarbonInterface $date = null, bool $single = false): float
     {
-        $adultPrice = $this->adultBasePrice($hotel);
-        $roomUpgrade = $this->roomUpgradeCost($roomTypeName, $hotel);
+        $adultPrice = $this->adultBasePrice($hotel, $date, $single);
+        $sharedRoomPrice = $this->adultBasePrice($hotel, $date);
+        $roomUpgrade = $this->roomUpgradeCost($roomTypeName, $hotel, $adults);
 
         $childrenTotal = collect($childrenAges)
-            ->sum(fn ($age) => $this->childPriceFor((int) $age, $adultPrice));
+            ->sum(fn ($age) => $this->childPriceFor((int) $age, $sharedRoomPrice));
 
         $extrasTotal = collect($extras)->sum(fn (PackageExtra $extra) => $extra->costFor($travellers));
 

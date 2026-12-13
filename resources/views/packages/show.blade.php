@@ -242,14 +242,60 @@
                                         </div>
                                     @endif
                                 </div>
+                                @php
+                                    $hotelFrom = $hotel->startingPriceFor($package->upcomingDepartures);
+                                    $priceUnit = $package->price_type === 'per_person' ? __('للفرد') : __('لليلة');
+                                    $hotelSeasons = $hotel->upcomingSeasons();
+                                @endphp
                                 <div class="text-end">
-                                    <div class="text-2xl font-black text-[#0071C2]">{{ number_format($hotel->price) }} EGP</div>
-                                    <div class="text-xs text-gray-500">{{ $package->price_type === 'per_person' ? __('للفرد') : __('لليلة') }}</div>
+                                    @if($hotelFrom !== null)
+                                        @if($hotel->hasSeasons())
+                                            <div class="text-xs text-gray-500">{{ __('تبدأ من') }}</div>
+                                        @endif
+                                        <div class="text-2xl font-black text-[#0071C2]">{{ number_format($hotelFrom) }} EGP</div>
+                                        <div class="text-xs text-gray-500">{{ $priceUnit }} — {{ __('غرفة دبل / تريبل') }}</div>
+                                        @if(! $hotel->hasSeasons() && $hotel->single_price !== null)
+                                            <div class="text-xs text-gray-500 mt-1">{{ __('سنجل') }}: {{ number_format($hotel->single_price) }} EGP</div>
+                                        @endif
+                                    @else
+                                        <div class="text-sm font-semibold text-red-600">{{ __('غير متاح في المواعيد الحالية') }}</div>
+                                    @endif
                                 </div>
                             </div>
 
                             @if($hotel->description && t($hotel->description))
                                 <p class="text-gray-700 leading-relaxed whitespace-pre-line mb-4">{{ t($hotel->description) }}</p>
+                            @endif
+
+                            @if(!empty($hotelSeasons))
+                                <div class="mb-4 overflow-x-auto">
+                                    <table class="w-full text-sm">
+                                        <thead>
+                                            <tr class="text-gray-500 text-xs">
+                                                <th class="text-start font-semibold py-1">{{ __('الفترة') }}</th>
+                                                <th class="text-start font-semibold py-1">{{ __('دبل / تريبل') }} ({{ $priceUnit }})</th>
+                                                <th class="text-start font-semibold py-1">{{ __('سنجل') }} ({{ $priceUnit }})</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($hotelSeasons as $season)
+                                                <tr class="border-t border-gray-100">
+                                                    <td class="py-1.5 text-gray-700">
+                                                        {{ \Illuminate\Support\Carbon::parse($season['from'])->translatedFormat('d M') }}
+                                                        &ndash;
+                                                        {{ \Illuminate\Support\Carbon::parse($season['to'])->translatedFormat('d M Y') }}
+                                                    </td>
+                                                    @if(($season['available'] ?? true) && isset($season['price']) && $season['price'] !== '')
+                                                        <td class="py-1.5 font-bold text-[#0071C2]">{{ number_format($season['price']) }} EGP</td>
+                                                        <td class="py-1.5 text-gray-700">{{ isset($season['single_price']) && $season['single_price'] !== '' ? number_format($season['single_price']).' EGP' : '—' }}</td>
+                                                    @else
+                                                        <td colspan="2" class="py-1.5 text-red-600 font-semibold">{{ __('غير متاح') }}</td>
+                                                    @endif
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
                             @endif
 
                             @if(!empty($hotel->room_types))
@@ -260,7 +306,7 @@
                                             <span class="text-sm bg-[#F2F4F7] text-gray-700 px-3 py-1.5 rounded-full">
                                                 {{ t($roomType['name'] ?? null) }}
                                                 @if(($roomType['extra_price'] ?? 0) > 0)
-                                                    <span class="font-bold text-[#0071C2]">+{{ number_format($roomType['extra_price']) }} {{ __('جنيه لليلة') }}</span>
+                                                    <span class="font-bold text-[#0071C2]">+{{ number_format($roomType['extra_price']) }} {{ !empty($roomType['per_person']) ? __('جنيه للفرد في الليلة') : __('جنيه لليلة') }}</span>
                                                 @else
                                                     <span class="text-gray-500">({{ __('متضمن في السعر الأساسي') }})</span>
                                                 @endif
