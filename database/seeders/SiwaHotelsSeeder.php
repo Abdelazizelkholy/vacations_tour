@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\Package;
 use App\Models\PackageExtra;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 
 /**
  * Live Siwa trips — one trip (package) per hotel, e.g. "رحلة سيوة - فندق ميدور" —
@@ -26,7 +26,23 @@ class SiwaHotelsSeeder extends Seeder
 
     private const NOTE_HIACE_EN = 'Hi-Ace transport: +1,000 EGP per person.';
 
-    private const FALLBACK_GALLERY = ['packages/siwa-1.jpg', 'packages/siwa-2.jpg'];
+    /**
+     * Main trip photos: Siwa itself, the salt lakes and the safari (hotel photos
+     * stay in the hotel section). Salt lakes/safari/desert lake are public-domain
+     * Wikimedia Commons photos.
+     */
+    public const SCENIC_GALLERY = [
+        'packages/siwa-salt-lake-1.jpg',
+        'packages/siwa-safari-1.jpg',
+        'packages/siwa-dakrour.jpg',
+        'packages/siwa-salt-lake-2.jpg',
+        'packages/siwa-dunes.jpg',
+        'packages/siwa-safari-2.jpg',
+        'packages/siwa-salt-lake-3.jpg',
+        'packages/siwa-desert-lake.jpg',
+        'packages/siwa-2.jpg',
+        'packages/siwa-1.jpg',
+    ];
 
     /**
      * @param  array<string, mixed>  $shared  Package attributes common to every trip (from PackageSeeder).
@@ -39,8 +55,8 @@ class SiwaHotelsSeeder extends Seeder
             return;
         }
 
-        foreach ($this->hotels() as $hotel) {
-            $this->syncTrip($shared, $hotel);
+        foreach ($this->hotels() as $index => $hotel) {
+            $this->syncTrip($shared, $hotel, $index);
         }
     }
 
@@ -59,17 +75,12 @@ class SiwaHotelsSeeder extends Seeder
         return 'siwa-'.$hotelSlug;
     }
 
-    private function syncTrip(array $shared, array $hotel): void
+    private function syncTrip(array $shared, array $hotel, int $index): void
     {
-        $gallery = $hotel['gallery'] ?: self::FALLBACK_GALLERY;
+        // Same Siwa photos for every trip, rotated so each card on the homepage gets a different cover.
+        $offset = $index % 6;
+        $gallery = array_merge(array_slice(self::SCENIC_GALLERY, $offset), array_slice(self::SCENIC_GALLERY, 0, $offset));
         $isCamp = str_starts_with($hotel['name']['ar'], 'كامب');
-
-        if (! empty($hotel['breakfast_only'])) {
-            $shared['description'] = [
-                'ar' => str_replace('3 وجبات إفطار و3 وجبات عشاء', '3 وجبات إفطار (الإقامة بالفطار فقط)', $shared['description']['ar']),
-                'en' => str_replace('3 breakfasts and 3 dinners', '3 breakfasts (bed & breakfast only)', $shared['description']['en']),
-            ];
-        }
 
         $package = Package::updateOrCreate(['slug' => self::tripSlug($hotel['slug'])], $shared + [
             'title' => [
@@ -224,211 +235,6 @@ class SiwaHotelsSeeder extends Seeder
                 ]),
                 'gallery' => $this->gallery('siwa-palace'),
             ],
-            [
-                'name' => ['ar' => 'قصر السلام (مودرن)', 'en' => 'Qasr El Salam (Modern)'],
-                'slug' => 'qasr-el-salam-modern',
-                'description' => $hiace('الإقامة فطار وعشاء.', 'Half board (breakfast & dinner).'),
-                ...$this->prices(6500, 8300, [
-                    ['2026-10-01', '2026-12-24', 6500, 8300],
-                    ['2027-01-03', '2027-01-22', 6500, 8300],
-                ]),
-                'gallery' => $this->gallery('qasr-el-salam'),
-            ],
-            [
-                'name' => ['ar' => 'قصر السلام (إيكو)', 'en' => 'Qasr El Salam (Eco)'],
-                'slug' => 'qasr-el-salam-eco',
-                'description' => $hiace('الإقامة فطار وعشاء.', 'Half board (breakfast & dinner).'),
-                ...$this->prices(7200, 9000, [
-                    ['2026-10-01', '2026-12-24', 7200, 9000],
-                    ['2027-01-03', '2027-01-22', 7200, 9000],
-                ]),
-                'gallery' => $this->gallery('qasr-el-salam'),
-            ],
-            [
-                'name' => ['ar' => 'سيوة شالي ريزورت', 'en' => 'Siwa Shali Resort'],
-                'slug' => 'siwa-shali-resort',
-                'description' => $hiace(
-                    "من أجمل الأماكن اللي ممكن تنزل فيها في سيوة.\nحمامات سباحة - عين مياه كبريتية - مساحات خضراء.\nغرف على الطراز البيئي السيوي.\nمطعم مميز وكافيه بأعدة سيوية.\nالإقامة فطار وعشاء.",
-                    "One of the most beautiful places to stay in Siwa.\nSwimming pools, a sulphur spring and green gardens.\nRooms in traditional Siwan eco style.\nGreat restaurant and a café with Siwan seating.\nHalf board (breakfast & dinner).",
-                ),
-                ...$this->prices(5850, 7800, [
-                    ['2026-10-01', '2026-12-24', 5850, 7800],
-                    ['2026-12-25', '2027-01-02', 8000, 10100],
-                    ['2027-01-03', '2027-01-22', 5850, 7800],
-                ]),
-                'gallery' => $this->gallery('siwa-shali-resort'),
-            ],
-            [
-                'name' => ['ar' => 'نوارة سيوة', 'en' => 'Nawaret Siwa'],
-                'slug' => 'nawaret-siwa',
-                'description' => ['ar' => 'الإقامة فطار وعشاء.', 'en' => 'Half board (breakfast & dinner).'],
-                ...$this->prices(4400, 5900, [
-                    ['2026-12-01', '2026-12-24', 4400, 5900],
-                    ['2026-12-25', '2027-01-02', 4700, 6200],
-                    ['2027-01-03', '2027-01-18', 4400, 5900],
-                    ['2027-01-19', '2027-02-08', 5300, 6500],
-                ]),
-                'gallery' => $this->gallery('nawaret-siwa'),
-            ],
-            [
-                'name' => ['ar' => 'بيست وان', 'en' => 'Best One'],
-                'slug' => 'best-one',
-                'description' => ['ar' => 'الإقامة فطار وعشاء.', 'en' => 'Half board (breakfast & dinner).'],
-                ...$this->prices(5300, 6800, [
-                    ['2026-12-01', '2026-12-24', 5300, 6800],
-                    ['2026-12-25', '2027-01-02', 5500, 7000],
-                    ['2027-01-03', '2027-01-18', 5300, 6800],
-                    ['2027-01-19', '2027-02-08', 5500, 7000],
-                ]),
-                'gallery' => $this->gallery('best-one'),
-            ],
-            [
-                'name' => ['ar' => 'أولى سيوة', 'en' => 'Ola Siwa'],
-                'slug' => 'ola-siwa',
-                'description' => $hiace('الإقامة فطار وعشاء.', 'Half board (breakfast & dinner).'),
-                ...$this->prices(5500, 6800, [['2026-10-01', '2027-01-02', 5500, 6800]]),
-                'gallery' => $this->gallery('ola-siwa'),
-            ],
-            [
-                'name' => ['ar' => 'دهيبة', 'en' => 'Dehiba'],
-                'slug' => 'dehiba',
-                'description' => $hiace('الإقامة فطار وعشاء.', 'Half board (breakfast & dinner).'),
-                ...$this->prices(6000, 7700, [
-                    ['2026-10-01', '2026-12-24', 6000, 7700],
-                    ['2026-12-25', '2027-01-02', 7000, 9000],
-                    ['2027-01-03', '2027-01-22', 6000, 7700],
-                    ['2027-01-23', '2027-02-07', 6500, 8000],
-                ]),
-                'gallery' => $this->gallery('dehiba'),
-            ],
-            [
-                'name' => ['ar' => 'شمس سيوة', 'en' => 'Sun of Siwa'],
-                'slug' => 'sun-of-siwa',
-                'description' => ['ar' => 'الإقامة فطار وعشاء.', 'en' => 'Half board (breakfast & dinner).'],
-                ...$this->prices(4700, 5900, [['2026-10-01', '2026-12-29', 4700, 5900]]),
-                'gallery' => $this->gallery('sun-of-siwa'),
-            ],
-            [
-                'name' => ['ar' => 'طغاغين - غرف روف توب', 'en' => 'Taghaghen - Rooftop Rooms'],
-                'slug' => 'taghaghen-rooftop',
-                'description' => $hiace(
-                    "يقع في قلب بحيرة سيوة.\nكل الغرف مصممة على الطراز السيوي، والمبنى مصنوع من مواد طبيعية صديقة للبيئة.\nالإقامة فطار وعشاء.",
-                    "Right in the heart of Siwa Lake.\nAll rooms in traditional Siwan style, built from natural eco-friendly materials.\nHalf board (breakfast & dinner).",
-                ),
-                ...$this->prices(7000, 8600, [['2026-10-01', '2026-12-29', 7000, 8600]]),
-                'room_types' => [
-                    ['name' => ['ar' => 'سويت', 'en' => 'Suite'], 'extra_price' => 1000, 'per_person' => true],
-                ],
-                'gallery' => $this->gallery('taghaghen'),
-            ],
-            [
-                'name' => ['ar' => 'طغاغين - بانجلو', 'en' => 'Taghaghen - Bungalows'],
-                'slug' => 'taghaghen-bungalows',
-                'description' => $hiace(
-                    "أكواخ (بانجلو) مطلة على بحيرة سيوة مباشرة.\nمبني من مواد طبيعية صديقة للبيئة على الطراز السيوي.\nالإقامة فطار وعشاء.",
-                    "Bungalows directly overlooking Siwa Lake.\nBuilt from natural eco-friendly materials in Siwan style.\nHalf board (breakfast & dinner).",
-                ),
-                ...$this->prices(7900, 9700, [
-                    ['2026-10-01', '2026-12-24', 7900, 9700],
-                    ['2026-12-25', '2027-01-02', 8000, 12800],
-                ]),
-                'room_types' => [
-                    ['name' => ['ar' => 'بانجلو صف أول على البحيرة', 'en' => 'Front-row Lake Bungalow'], 'extra_price' => 300, 'per_person' => true],
-                ],
-                'gallery' => $this->gallery('taghaghen'),
-            ],
-            [
-                // Christmas & New Year flyer only.
-                'name' => ['ar' => 'طغاغين - بانجلو ليك فيو', 'en' => 'Taghaghen - Lake View Bungalows'],
-                'slug' => 'taghaghen-lake-view',
-                'description' => $hiace(
-                    "بانجلو بإطلالة مباشرة على بحيرة سيوة.\nمبني من مواد طبيعية صديقة للبيئة على الطراز السيوي.\nالإقامة فطار وعشاء.",
-                    "Bungalows with a direct view of Siwa Lake.\nBuilt from natural eco-friendly materials in Siwan style.\nHalf board (breakfast & dinner).",
-                ),
-                ...$this->prices(9300, 15000, [['2026-12-25', '2027-01-02', 9300, 15000]]),
-                'gallery' => $this->gallery('taghaghen'),
-            ],
-            [
-                'name' => ['ar' => 'أدرار تازيري', 'en' => 'Adrar Taziry'],
-                'slug' => 'adrar-taziry',
-                'description' => $hiace('الإقامة فطار وعشاء.', 'Half board (breakfast & dinner).'),
-                ...$this->prices(5600, 7000, [
-                    ['2026-10-01', '2026-12-24', 5600, 7000],
-                    ['2026-12-25', '2027-01-02', 6000, 7600],
-                ]),
-                'room_types' => [
-                    // Sheet: "8000 للفرد في الغرفة البرايفت" vs 5600 standard → +2400 / 3 nights.
-                    ['name' => ['ar' => 'غرفة برايفت', 'en' => 'Private Room'], 'extra_price' => 800, 'per_person' => true],
-                ],
-                'gallery' => $this->gallery('adrar-taziry'),
-            ],
-            [
-                'name' => ['ar' => 'كينج سيوة', 'en' => 'King Siwa'],
-                'slug' => 'king-siwa',
-                'description' => $hiace('الإقامة فطار وعشاء.', 'Half board (breakfast & dinner).'),
-                ...$this->prices(5000, 6500, [['2026-10-01', '2026-12-29', 5000, 6500]]),
-                'gallery' => $this->gallery('king-siwa'),
-            ],
-            [
-                'name' => ['ar' => 'كامب علي خالد', 'en' => 'Ali Khaled Camp'],
-                'slug' => 'ali-khaled-camp',
-                'description' => ['ar' => 'الإقامة فطار وعشاء.', 'en' => 'Half board (breakfast & dinner).'],
-                ...$this->prices(5500, 7000, [
-                    ['2026-10-01', '2026-12-24', 5500, 7000],
-                    ['2026-12-30', '2027-01-02', 5900, 7500],
-                    ['2027-01-03', '2027-02-07', 5900, 7500],
-                ]),
-                'gallery' => [],
-            ],
-            [
-                'name' => ['ar' => 'ميدور', 'en' => 'Medur'],
-                'slug' => 'medur',
-                'stars' => 5,
-                'description' => $hiace(
-                    "فندق 5 نجوم - حمام سباحة خارجي - عين ساخنة.\nالإقامة فطار وعشاء.\nغير متاح رأس السنة ولا آخر 2 ويك إند في ديسمبر.",
-                    "5-star hotel with an outdoor pool and a hot spring.\nHalf board (breakfast & dinner).\nNot available over New Year or the last two weekends of December.",
-                ),
-                ...$this->prices(7500, 11500, [
-                    ['2026-10-01', '2026-12-16', 7500, 11500],
-                    ['2026-12-17', '2027-01-02', null, null, false],
-                    ['2027-01-03', '2027-01-21', 7500, 11500],
-                    ['2027-01-22', '2027-02-07', 7700, 11600],
-                ]),
-                'gallery' => $this->gallery('medur'),
-            ],
-            [
-                'name' => ['ar' => 'كامب الدكرور', 'en' => 'Dakrour Camp'],
-                'slug' => 'dakrour-camp',
-                'description' => ['ar' => 'الإقامة فطار وعشاء.', 'en' => 'Half board (breakfast & dinner).'],
-                ...$this->prices(4200, 5000, [['2026-10-01', '2026-12-29', 4200, 5000]]),
-                'gallery' => $this->gallery('dakrour-camp'),
-            ],
-
-            // Christmas & New Year flyer — breakfast-only stays.
-            [
-                'name' => ['ar' => 'تبرار سيوة', 'en' => 'Tibrar Siwa'],
-                'slug' => 'tibrar-siwa',
-                'breakfast_only' => true,
-                'description' => ['ar' => 'الإقامة بالفطار فقط.', 'en' => 'Bed & breakfast.'],
-                ...$this->prices(4200, 5700, [['2026-12-25', '2027-01-02', 4200, 5700]]),
-                'gallery' => [],
-            ],
-            [
-                'name' => ['ar' => 'سيوة أوايسز', 'en' => 'Siwa Oasis'],
-                'slug' => 'siwa-oasis',
-                'breakfast_only' => true,
-                'description' => ['ar' => 'الإقامة بالفطار فقط.', 'en' => 'Bed & breakfast.'],
-                ...$this->prices(3000, 4500, [['2026-12-25', '2027-01-02', 3000, 4500]]),
-                'gallery' => [],
-            ],
-            [
-                'name' => ['ar' => 'سنتريا', 'en' => 'Sentrya'],
-                'slug' => 'sentrya',
-                'breakfast_only' => true,
-                'description' => ['ar' => 'الإقامة بالفطار فقط.', 'en' => 'Bed & breakfast.'],
-                ...$this->prices(3300, 4800, [['2026-12-25', '2027-01-02', 3300, 4800]]),
-                'gallery' => [],
-            ],
         ];
     }
 
@@ -449,7 +255,7 @@ class SiwaHotelsSeeder extends Seeder
                 'description' => ['ar' => 'للأجانب بزيادة 900 جنيه للفرد شامل التصاريح.', 'en' => 'Foreign nationals: +900 EGP per person including permits.'],
                 'price' => 1350,
                 'charge_type' => PackageExtra::CHARGE_PER_PERSON,
-                'image' => 'packages/siwa-dunes.jpg',
+                'image' => 'packages/siwa-safari-2.jpg',
             ],
             [
                 'title' => ['ar' => 'تخييم في الصحراء بعد السفاري', 'en' => 'Desert Camping after the Safari'],
@@ -491,13 +297,16 @@ class SiwaHotelsSeeder extends Seeder
     }
 
     /**
-     * The hotel's downloaded photos on the public disk (hotels/siwa/<slug>-<n>.jpg).
+     * The hotel's photos as public-disk paths (hotels/siwa/<slug>-<n>.jpg), listed from
+     * database/seeders/images — LaunchSiwaSeeder copies that folder onto the public disk.
      */
     private function gallery(string $slug): array
     {
-        return collect(Storage::disk('public')->files(self::IMAGES_DIR))
-            ->filter(fn ($path) => preg_match('#/'.preg_quote($slug, '#').'-\d+\.jpg$#', $path))
-            ->sortBy(fn ($path) => (int) preg_replace('/\D/', '', basename($path)))
+        return collect(File::files(database_path('seeders/images/'.self::IMAGES_DIR)))
+            ->map(fn ($file) => $file->getFilename())
+            ->filter(fn ($name) => preg_match('#^'.preg_quote($slug, '#').'-\d+\.jpg$#', $name))
+            ->sortBy(fn ($name) => (int) preg_replace('/\D/', '', $name))
+            ->map(fn ($name) => self::IMAGES_DIR.'/'.$name)
             ->values()
             ->all();
     }

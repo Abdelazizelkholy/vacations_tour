@@ -60,32 +60,31 @@ class SiwaHotelsSeederTest extends TestCase
     {
         $this->seed(PackageSeeder::class);
 
-        $this->assertSame(28, Package::count());
+        $this->assertSame(9, Package::count());
         $this->assertEqualsCanonicalizing(SiwaHotelsSeeder::tripSlugs(), Package::pluck('slug')->all());
 
-        $medur = $this->trip('medur');
-        $this->assertSame('رحلة سيوة - فندق ميدور', $medur->title['ar']);
-        $this->assertSame('Siwa Trip – Medur', $medur->title['en']);
-        $this->assertCount(1, $medur->hotels);
-        $this->assertCount(5, $medur->extras);
-        $this->assertSame(7500.0, $medur->startingPrice());
-        $this->assertTrue($medur->departures->every(fn ($departure) => $departure->departure_date->isThursday()));
-        // Medur is closed over the last December weekends / New Year → no 17, 24, 31 Dec trips.
-        $this->assertSame('2027-01-07', $medur->departures->first()->departure_date->toDateString());
+        $palace = $this->trip('siwa-palace');
+        $this->assertSame('رحلة سيوة - فندق سيوة بالاس', $palace->title['ar']);
+        $this->assertSame('Siwa Trip – Siwa Palace', $palace->title['en']);
+        $this->assertCount(1, $palace->hotels);
+        $this->assertCount(5, $palace->extras);
+        $this->assertSame(6500.0, $palace->startingPrice());
+        $this->assertTrue($palace->departures->every(fn ($departure) => $departure->departure_date->isThursday()));
+
+        // Main photos are Siwa scenery (rotated cover per trip); hotel photos stay on the hotel.
+        $this->assertEqualsCanonicalizing(SiwaHotelsSeeder::SCENIC_GALLERY, $palace->gallery);
+        $this->assertSame($palace->gallery[0], $palace->image_path);
+        $this->assertNotSame($this->trip('nour-el-waha')->image_path, $this->trip('dream-lodge')->image_path);
+        $this->assertStringStartsWith('hotels/siwa/siwa-palace-', $palace->hotels->sole()->gallery[0]);
+        $this->assertCount(8, $this->trip('agbenshal')->hotels->sole()->gallery);
 
         // Dream Lodge only has prices until New Year → the 17, 24 and 31 Dec trips.
         $this->assertSame(['2026-12-17', '2026-12-24', '2026-12-31'], $this->trip('dream-lodge')->departures->map->departure_date->map->toDateString()->all());
+        // Happy Oasis is closed over Christmas / New Year.
+        $this->assertNotContains('2026-12-31', $this->trip('happy-oasis')->departures->map->departure_date->map->toDateString()->all());
 
-        // Christmas-only, breakfast-only stay: just the New Year trip.
-        $tibrar = $this->trip('tibrar-siwa');
-        $this->assertSame(['2026-12-31'], $tibrar->departures->map->departure_date->map->toDateString()->all());
-        $this->assertStringContainsString('الإقامة بالفطار فقط', $tibrar->description['ar']);
-        $this->assertStringNotContainsString('3 dinners', $tibrar->description['en']);
-        $this->assertStringContainsString('3 dinners', $medur->description['en']);
-        $this->assertSame('رحلة سيوة - كامب الدكرور', $this->trip('dakrour-camp')->title['ar']);
-
-        $this->get(route('packages.show', $medur))->assertOk()->assertSee('ميدور')->assertSee('سفاري بحر الرمال وساند بوردنج');
-        $this->get(route('bookings.create', $medur))->assertOk();
+        $this->get(route('packages.show', $palace))->assertOk()->assertSee('سيوة بالاس')->assertSee('سفاري بحر الرمال وساند بوردنج');
+        $this->get(route('bookings.create', $palace))->assertOk();
         $this->get(route('home'))->assertOk()->assertSee('رحلة سيوة - فندق بريزي آيلاند');
     }
 
@@ -108,12 +107,11 @@ class SiwaHotelsSeederTest extends TestCase
         $this->assertEqualsCanonicalizing(SiwaHotelsSeeder::tripSlugs(), Package::pluck('slug')->all());
         $this->assertSame(0, Booking::count() + Contact::count() + Testimonial::count() + PastTrip::count());
         Storage::disk('local')->assertMissing('receipts/old.jpg');
-        Storage::disk('public')->assertExists(['packages/siwa-1.jpg', 'hotels/siwa/medur-1.jpg']);
+        Storage::disk('public')->assertExists([...SiwaHotelsSeeder::SCENIC_GALLERY, 'hotels/siwa/agbenshal-8.jpg']);
 
         $packages = Package::with(['hotels', 'extras', 'category'])->get();
         $this->assertSame('Siwa', $packages->first()->category->name['en']);
-        $this->assertCount(8, $this->trip('medur')->gallery);
-        $this->assertSame('hotels/siwa/medur-1.jpg', $this->trip('medur')->image_path);
+        $this->assertSame('packages/siwa-salt-lake-1.jpg', $packages->first()->category->image);
 
         // Every bilingual field has its English text.
         foreach ($packages as $package) {
@@ -148,10 +146,10 @@ class SiwaHotelsSeederTest extends TestCase
         $this->book('siwa-palace', '2026-12-31', ['occupancy' => 'single', 'adults_count' => 1])->assertOk();
         // Christmas flyer prices.
         $this->book('agbenshal', '2026-12-31')->assertOk();
-        $this->book('taghaghen-lake-view', '2026-12-31', ['occupancy' => 'single', 'adults_count' => 1])->assertOk();
+        $this->book('dream-lodge', '2026-12-31', ['occupancy' => 'single', 'adults_count' => 1])->assertOk();
 
         $this->assertSame(
-            [13000.0, 14000.0, 9600.0, 11000.0, 15000.0],
+            [13000.0, 14000.0, 9600.0, 11000.0, 7600.0],
             Booking::orderBy('id')->pluck('estimated_total')->map(fn ($total) => (float) $total)->all(),
         );
         $this->assertSame('single', Booking::latest('id')->first()->occupancy);
@@ -159,9 +157,9 @@ class SiwaHotelsSeederTest extends TestCase
 
     public function test_unavailable_hotel_or_single_room_is_rejected(): void
     {
-        // A date the admin adds by hand inside Medur's closed period still can't be booked.
-        $this->trip('medur')->departures()->create(['departure_date' => '2026-12-24', 'seats' => 50]);
-        $this->book('medur', '2026-12-24')->assertUnprocessable()->assertJsonValidationErrors('package_hotel_id');
+        // A date the admin adds by hand inside Happy Oasis' closed period (Christmas) still can't be booked.
+        $this->trip('happy-oasis')->departures()->create(['departure_date' => '2026-12-31', 'seats' => 50]);
+        $this->book('happy-oasis', '2026-12-31')->assertUnprocessable()->assertJsonValidationErrors('package_hotel_id');
 
         // Breezy Island: Christmas/New Year is double only.
         $this->book('breezy-island', '2026-12-31', ['occupancy' => 'single'])->assertUnprocessable()->assertJsonValidationErrors('occupancy');
@@ -171,9 +169,11 @@ class SiwaHotelsSeederTest extends TestCase
 
     public function test_per_person_room_upgrade_is_charged_per_adult(): void
     {
-        $this->book('taghaghen-rooftop', '2026-12-17', ['room_type' => 'سويت'])->assertOk();
+        $this->trip('siwa-palace')->hotels->sole()->update(['room_types' => [['name' => ['ar' => 'سويت'], 'extra_price' => 1000, 'per_person' => true]]]);
 
-        // 2 × 7000 + 1000 / night × 3 nights × 2 adults.
-        $this->assertEquals(20000, Booking::sole()->estimated_total);
+        $this->book('siwa-palace', '2026-12-17', ['room_type' => 'سويت'])->assertOk();
+
+        // 2 × 6500 + 1000 / night × 3 nights × 2 adults.
+        $this->assertEquals(19000, Booking::sole()->estimated_total);
     }
 }
