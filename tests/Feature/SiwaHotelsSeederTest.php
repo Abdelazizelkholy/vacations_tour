@@ -70,6 +70,11 @@ class SiwaHotelsSeederTest extends TestCase
         $this->assertCount(5, $palace->extras);
         $this->assertSame(6500.0, $palace->startingPrice());
         $this->assertTrue($palace->departures->every(fn ($departure) => $departure->departure_date->isThursday()));
+        // Every Thursday until the end of January: Kenoz is priced all season → 17 Dec … 28 Jan.
+        $kenozDates = $this->trip('kenoz-shali')->departures->map->departure_date->map->toDateString();
+        $this->assertSame(['2026-12-17', '2027-01-28'], [$kenozDates->first(), $kenozDates->last()]);
+        $this->assertCount(7, $kenozDates);
+        $this->assertSame('2027-01-28', Package::with('departures')->get()->flatMap->departures->max('departure_date')->toDateString());
 
         // Main photos are Siwa scenery (rotated cover per trip); hotel photos stay on the hotel.
         $this->assertEqualsCanonicalizing(SiwaHotelsSeeder::SCENIC_GALLERY, $palace->gallery);

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\File;
  * programme/description from PackageSeeder, its single hotel (seasonal
  * double/triple + single prices per person for the 4 days / 3 nights trip,
  * photos, room upgrades), the optional extras, and weekly Thursday departures
- * for the next 13 weeks — only on the dates the hotel is available.
+ * until the end of January (LAST_DEPARTURE) — only on the dates the hotel is available.
  *
  * Re-running it updates trips in place (matched by slug siwa-<hotel>); the
  * trip's hotel/extras are matched by Arabic name, and missing dates are added.
@@ -22,7 +22,10 @@ class SiwaHotelsSeeder extends Seeder
 {
     private const IMAGES_DIR = 'hotels/siwa';
 
-    private const NOTE_HIACE = 'الهاي إس بزيادة 1000 جنيه للفرد.';
+    /** Trips run every Thursday until the end of January. */
+    private const LAST_DEPARTURE = '2027-01-31';
+
+    private const NOTE_HIACE ='الهاي إس بزيادة 1000 جنيه للفرد.';
 
     private const NOTE_HIACE_EN = 'Hi-Ace transport: +1,000 EGP per person.';
 
@@ -106,11 +109,9 @@ class SiwaHotelsSeeder extends Seeder
         // Bus every Thursday 10 PM from Abdel Moneim Riad, back on Sunday (4 days / 3 nights) —
         // only the Thursdays this hotel can be booked for.
         $hotelModel = $package->hotels()->findOrFail($hotelId);
-        $firstThursday = today()->isThursday() ? today() : today()->next('thursday');
+        $departure = today()->isThursday() ? today() : today()->next('thursday');
 
-        foreach (range(0, 12) as $week) {
-            $departure = $firstThursday->copy()->addWeeks($week);
-
+        for (; $departure->lte(self::LAST_DEPARTURE); $departure = $departure->copy()->addWeek()) {
             if ($hotelModel->isAvailableOn($departure)
                 && $package->departures()->whereDate('departure_date', $departure)->doesntExist()) {
                 $package->departures()->create([
