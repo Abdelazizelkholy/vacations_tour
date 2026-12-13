@@ -40,7 +40,7 @@ class PackageSeeder extends Seeder
                     [
                         'day_label' => ['ar' => 'اليوم الأول', 'en' => 'Day 1'],
                         'day_title' => ['ar' => 'الوصول والترحيب السيوي', 'en' => 'Arrival & Siwan Welcome'],
-                        'image' => 'packages/siwa-1.jpg',
+                        'image' => 'packages/siwa-dakrour.jpg',
                         'details' => [
                             'ar' => "الوصول لسيوة\nالتحرك للفندق واستلام الغرف\nزيارة قلعة شالي\nالتوجه لجزيرة فطناس لمشاهدة أروع منظر للغروب\nتناول العشاء من أشهر المأكولات السيوية\nالاستمتاع بنبع العيون الطبيعية الساخنة وسهرة سيوية",
                             'en' => "Arrival in Siwa\nTransfer to the hotel and check-in\nVisit Shali Fortress\nHead to Fatnas Island for a stunning sunset view\nDinner featuring famous Siwan cuisine\nEnjoy the natural hot springs and a Siwan evening",
@@ -49,7 +49,7 @@ class PackageSeeder extends Seeder
                     [
                         'day_label' => ['ar' => 'اليوم الثاني', 'en' => 'Day 2'],
                         'day_title' => ['ar' => 'البحيرات المالحة وجزر سيوة', 'en' => 'Salt Lakes & Siwan Islands'],
-                        'image' => 'packages/siwa-2.jpg',
+                        'image' => 'packages/siwa-salt-lake-2.jpg',
                         'details' => [
                             'ar' => "الإفطار صباحًا بالفندق\nزيارة كهف الملح (اختياري)\nزيارة البحيرات المالحة والاستمتاع بالطفو على الماء في البحر الميت المصري\nالتحرك لمشاهدة الغروب من إحدى أجمل جزر سيوة\nالذهاب للسوق لشراء الهدايا التذكارية مثل التمر والزيتون والعسل",
                             'en' => "Breakfast at the hotel\nVisit the Salt Cave (optional)\nVisit the salt lakes and float in Egypt's Dead Sea\nWatch the sunset from one of Siwa's most beautiful islands\nShop for souvenirs like dates, olives, and honey",
@@ -58,7 +58,7 @@ class PackageSeeder extends Seeder
                     [
                         'day_label' => ['ar' => 'اليوم الثالث', 'en' => 'Day 3'],
                         'day_title' => ['ar' => 'المعابد الأثرية وسفاري الصحراء', 'en' => 'Ancient Temples & Desert Safari'],
-                        'image' => 'packages/siwa-dakrour.jpg',
+                        'image' => 'packages/siwa-safari-1.jpg',
                         'details' => [
                             'ar' => "الإفطار بالفندق\nزيارة معبد أوراكل القديم في آمون\nزيارة قاعة تتويج الإسكندر ومقبرة جبل الموتى\nسفاري بحر الرمال بعربيات 4×4 (اختياري)\nالتزحلق على الرمال ومشاهدة الغروب من أعلى نقطة بالصحراء (ضمن السفاري الاختياري)\nتخييم في الصحراء بعد السفاري (اختياري)",
                             'en' => "Breakfast at the hotel\nVisit the ancient Oracle Temple of Amun\nVisit Alexander's coronation hall and the Mountain of the Dead\nGreat Sand Sea 4x4 safari (optional)\nSandboarding and sunset from the highest dune (part of the optional safari)\nDesert camping after the safari (optional)",

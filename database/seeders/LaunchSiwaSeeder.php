@@ -48,7 +48,7 @@ class LaunchSiwaSeeder extends Seeder
                 'kind' => Category::KIND_NORMAL,
                 'name' => ['ar' => 'سيوة', 'en' => 'Siwa'],
                 'description' => ['ar' => 'واحة صحراوية بها عيون مياه طبيعية.', 'en' => 'A desert oasis with natural springs.'],
-                'image' => 'packages/siwa-1.jpg',
+                'image' => 'packages/siwa-salt-lake-1.jpg',
                 'is_active' => true,
             ]);
 
