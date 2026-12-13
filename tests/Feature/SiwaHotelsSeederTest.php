@@ -69,22 +69,24 @@ class SiwaHotelsSeederTest extends TestCase
         $this->assertCount(1, $palace->hotels);
         $this->assertCount(5, $palace->extras);
         $this->assertSame(6500.0, $palace->startingPrice());
-        $this->assertTrue($palace->departures->every(fn ($departure) => $departure->departure_date->isThursday()));
-        // Every Thursday until the end of January: Kenoz is priced all season → 17 Dec … 28 Jan.
+        $this->assertTrue($palace->departures->every(fn ($departure) => $departure->departure_date->isThursday() || $departure->departure_date->isSunday()));
+        // Every Thursday and Sunday from tomorrow until 4 Feb: Kenoz is priced all season → 17 Dec … 4 Feb.
         $kenozDates = $this->trip('kenoz-shali')->departures->map->departure_date->map->toDateString();
-        $this->assertSame(['2026-12-17', '2027-01-28'], [$kenozDates->first(), $kenozDates->last()]);
-        $this->assertCount(7, $kenozDates);
-        $this->assertSame('2027-01-28', Package::with('departures')->get()->flatMap->departures->max('departure_date')->toDateString());
+        $this->assertSame(['2026-12-17', '2026-12-20'], $kenozDates->take(2)->all());
+        $this->assertSame('2027-02-04', $kenozDates->last());
+        $this->assertCount(15, $kenozDates);
+        $this->assertSame('2027-02-04', Package::with('departures')->get()->flatMap->departures->max('departure_date')->toDateString());
 
         // Main photos are Siwa scenery (rotated cover per trip); hotel photos stay on the hotel.
         $this->assertEqualsCanonicalizing(SiwaHotelsSeeder::SCENIC_GALLERY, $palace->gallery);
-        $this->assertSame($palace->gallery[0], $palace->image_path);
-        $this->assertNotSame($this->trip('nour-el-waha')->image_path, $this->trip('dream-lodge')->image_path);
+        // Homepage card = the hotel's photo; a hotel without photos falls back to the Siwa scenery.
+        $this->assertStringStartsWith('hotels/siwa/siwa-palace-', $palace->image_path);
+        $this->assertContains($this->trip('happy-oasis')->image_path, SiwaHotelsSeeder::SCENIC_GALLERY);
         $this->assertStringStartsWith('hotels/siwa/siwa-palace-', $palace->hotels->sole()->gallery[0]);
         $this->assertCount(8, $this->trip('agbenshal')->hotels->sole()->gallery);
 
-        // Dream Lodge only has prices until New Year → the 17, 24 and 31 Dec trips.
-        $this->assertSame(['2026-12-17', '2026-12-24', '2026-12-31'], $this->trip('dream-lodge')->departures->map->departure_date->map->toDateString()->all());
+        // Dream Lodge only has prices until New Year.
+        $this->assertSame(['2026-12-17', '2026-12-20', '2026-12-24', '2026-12-27', '2026-12-31'], $this->trip('dream-lodge')->departures->map->departure_date->map->toDateString()->all());
         // Happy Oasis is closed over Christmas / New Year.
         $this->assertNotContains('2026-12-31', $this->trip('happy-oasis')->departures->map->departure_date->map->toDateString()->all());
 

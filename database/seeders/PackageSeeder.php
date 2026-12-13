@@ -23,14 +23,14 @@ class PackageSeeder extends Seeder
                 'description' => [
                     'ar' => "رحلة 4 أيام / 3 ليالي إلى واحة سيوة الساحرة، تجمع بين استكشاف المعالم التاريخية والاستمتاع بالطبيعة الصحراوية والعيون الطبيعية الساخنة.\n\n"
                         ."الرحلة تشمل:\n"
-                        ."• الانتقالات من وإلى القاهرة بالأتوبيس (كل خميس الساعة 10 مساءً من عبد المنعم رياض)\n"
+                        ."• الانتقالات من وإلى القاهرة بالأتوبيس (كل خميس وأحد الساعة 10 مساءً من عبد المنعم رياض)\n"
                         ."• الإقامة 3 ليالي بالفندق\n"
                         ."• 3 وجبات إفطار و3 وجبات عشاء\n"
                         ."• جميع المزارات والرحلات الداخلية المذكورة بالبرنامج\n\n"
                         ."الأسعار للفرد الواحد وبتختلف حسب موعد الرحلة ونوع الغرفة (دبل / تريبل أو سنجل). السفر بالهاي إس متاح بزيادة 1000 جنيه للفرد.",
                     'en' => "A 4-day / 3-night trip to the enchanting Siwa Oasis, combining historical exploration with the desert scenery and natural hot springs.\n\n"
                         ."The trip includes:\n"
-                        ."• Bus transfers from and to Cairo (every Thursday at 10 PM from Abdel Moneim Riad)\n"
+                        ."• Bus transfers from and to Cairo (every Thursday and Sunday at 10 PM from Abdel Moneim Riad)\n"
                         ."• 3 nights at the hotel\n"
                         ."• 3 breakfasts and 3 dinners\n"
                         ."• All sightseeing and internal tours listed in the programme\n\n"
