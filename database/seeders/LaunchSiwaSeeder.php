@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Category;
 use App\Models\Contact;
 use App\Models\Package;
+use App\Models\PackageDeparture;
 use App\Models\PastTrip;
 use App\Models\Testimonial;
 use Illuminate\Database\Seeder;
@@ -15,9 +16,10 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Go-live reset: DELETES all bookings (and uploaded receipts), contact
- * messages, testimonials, past trips, and every category/package except Siwa,
- * then (re)creates the Siwa category + the live Siwa package (hotels, prices,
- * extras, dates) and copies its photos onto the public disk.
+ * messages, testimonials, past trips, and every category/package except the
+ * Siwa ones, then (re)creates the Siwa category + one live Siwa trip per hotel
+ * (prices, extras, dates — see SiwaHotelsSeeder) and copies the photos onto
+ * the public disk.
  *
  * Admin users and payment settings are kept.
  *
@@ -25,8 +27,6 @@ use Illuminate\Support\Facades\Storage;
  */
 class LaunchSiwaSeeder extends Seeder
 {
-    private const SIWA_PACKAGE = 'siwa-oasis-trip-4-days';
-
     public function run(): void
     {
         $this->copyImages();
@@ -37,12 +37,12 @@ class LaunchSiwaSeeder extends Seeder
             Testimonial::query()->delete();
             PastTrip::query()->delete();
 
-            // Deleting a category cascades to its packages (and their hotels/dates/extras).
-            Package::where('slug', '!=', self::SIWA_PACKAGE)->get()->each->delete();
+            // Only the per-hotel Siwa trips stay (deleting a package/category cascades to its hotels/dates/extras).
+            Package::whereNotIn('slug', SiwaHotelsSeeder::tripSlugs())->get()->each->delete();
             Category::where('slug', '!=', 'siwa')->get()->each->delete();
 
-            // Old demo dates; SiwaHotelsSeeder adds the weekly Thursday trips again.
-            Package::where('slug', self::SIWA_PACKAGE)->first()?->departures()->delete();
+            // Old dates; SiwaHotelsSeeder adds the weekly Thursday trips again.
+            PackageDeparture::query()->delete();
 
             Category::updateOrCreate(['slug' => 'siwa'], [
                 'kind' => Category::KIND_NORMAL,

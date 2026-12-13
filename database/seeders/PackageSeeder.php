@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
-use App\Models\Package;
 use Illuminate\Database\Seeder;
 
 class PackageSeeder extends Seeder
@@ -12,36 +11,30 @@ class PackageSeeder extends Seeder
     {
         $category = Category::where('slug', 'siwa')->first();
 
-        $package = Package::updateOrCreate(
-            ['slug' => 'siwa-oasis-trip-4-days'],
-            [
+        // Content shared by every Siwa trip; each hotel becomes its own trip (see SiwaHotelsSeeder).
+        $shared = [
                 'category_id' => $category->id,
-                'title' => ['ar' => 'رحلة سيوة 4 أيام / 3 ليالي', 'en' => 'Siwa Trip – 4 Days / 3 Nights'],
                 'destination' => ['ar' => 'واحة سيوة، مطروح', 'en' => 'Siwa Oasis, Matrouh'],
-                'image_path' => 'packages/siwa-1.jpg',
-                'gallery' => ['packages/siwa-1.jpg', 'packages/siwa-2.jpg'],
-                // Fallback only — SiwaHotelsSeeder resets it to the cheapest hotel.
-                'price' => 4200,
                 'price_type' => 'per_person',
                 'nights' => 3,
                 'duration_text' => ['ar' => '4 أيام / 3 ليالي', 'en' => '4 Days / 3 Nights'],
-                // Room upgrades are set per hotel (see $hotels below).
+                // Room upgrades are set on the trip's hotel.
                 'room_types' => null,
                 'description' => [
                     'ar' => "رحلة 4 أيام / 3 ليالي إلى واحة سيوة الساحرة، تجمع بين استكشاف المعالم التاريخية والاستمتاع بالطبيعة الصحراوية والعيون الطبيعية الساخنة.\n\n"
                         ."الرحلة تشمل:\n"
                         ."• الانتقالات من وإلى القاهرة بالأتوبيس (كل خميس الساعة 10 مساءً من عبد المنعم رياض)\n"
-                        ."• الإقامة 3 ليالي بالفندق اللي تختاره\n"
+                        ."• الإقامة 3 ليالي بالفندق\n"
                         ."• 3 وجبات إفطار و3 وجبات عشاء\n"
                         ."• جميع المزارات والرحلات الداخلية المذكورة بالبرنامج\n\n"
-                        ."الأسعار للفرد الواحد وبتختلف حسب الفندق وموعد الرحلة. السفر بالهاي إس متاح بزيادة 1000 جنيه للفرد.",
+                        ."الأسعار للفرد الواحد وبتختلف حسب موعد الرحلة ونوع الغرفة (دبل / تريبل أو سنجل). السفر بالهاي إس متاح بزيادة 1000 جنيه للفرد.",
                     'en' => "A 4-day / 3-night trip to the enchanting Siwa Oasis, combining historical exploration with the desert scenery and natural hot springs.\n\n"
                         ."The trip includes:\n"
                         ."• Bus transfers from and to Cairo (every Thursday at 10 PM from Abdel Moneim Riad)\n"
-                        ."• 3 nights at the hotel of your choice\n"
+                        ."• 3 nights at the hotel\n"
                         ."• 3 breakfasts and 3 dinners\n"
                         ."• All sightseeing and internal tours listed in the programme\n\n"
-                        ."Prices are per person and depend on the hotel and trip date. Hi-Ace transport is available for +1,000 EGP per person.",
+                        ."Prices are per person and depend on the trip date and room type (double / triple or single). Hi-Ace transport is available for +1,000 EGP per person.",
                 ],
                 'itinerary' => [
                     [
@@ -84,8 +77,7 @@ class PackageSeeder extends Seeder
                 // Real hotels (with prices & photos) replace the old generic accommodation tabs.
                 'accommodations' => [],
                 'is_featured' => true,
-                // Hotels range from camps to 5-star, so no single star rating; no real reviews yet.
-                'stars' => null,
+                // No real reviews yet.
                 'rating' => null,
                 'review_count' => null,
                 'has_aqua_park' => false,
@@ -94,9 +86,8 @@ class PackageSeeder extends Seeder
                 'is_beachfront' => false,
                 'is_kids_friendly' => true,
                 'is_day_use' => false,
-            ]
-        );
+        ];
 
-        $this->call(SiwaHotelsSeeder::class);
+        $this->call(SiwaHotelsSeeder::class, false, ['shared' => $shared]);
     }
 }
