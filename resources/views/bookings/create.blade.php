@@ -97,8 +97,6 @@
                                     </span>
                                     @if($soldOut)
                                         <span class="bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full">Sold Out</span>
-                                    @else
-                                        <span class="text-xs font-semibold text-emerald-700">{{ __('متبقي :count مكان', ['count' => $departure->remainingSeats()]) }}</span>
                                     @endif
                                 </label>
                             @endforeach

@@ -161,9 +161,6 @@
                                 @if($departure->isSoldOut())
                                     <span class="bg-red-600 text-white text-sm font-black px-4 py-2 rounded-full">Sold Out</span>
                                 @else
-                                    <span class="text-sm font-semibold {{ $departure->remainingSeats() <= 5 ? 'text-red-600' : 'text-emerald-700' }}">
-                                        {{ __('متبقي :count مكان', ['count' => $departure->remainingSeats()]) }}
-                                    </span>
                                     <a href="{{ route('bookings.create', ['package' => $package, 'departure' => $departure->id]) }}"
                                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-xl font-bold text-sm transition">
                                         {{ __('احجز هذا الموعد') }}
