@@ -140,105 +140,101 @@ class SiwaHotelsSeeder extends Seeder
         $luxuryAr = "مستوى خمس نجوم - ديزاين مغربي يطل على بحيرة سيوة.\nكل الغرف بحمام داخلي - تكييف سخن وبارد - كاتيل - ميني بار.\nحمام سباحة - بار وريسيبشن 24/7.\nخدمة ممتازة واهتمام كامل بالضيوف.\nالإقامة فطار وعشاء.";
         $luxuryEn = "Five-star level, Moroccan design overlooking Siwa Lake.\nAll rooms with en-suite bathroom, heating & A/C, kettle and minibar.\nSwimming pool, bar and 24/7 reception.\nExcellent, attentive service.\nHalf board (breakfast & dinner).";
 
+        $halfBoardAr = 'الإقامة فطار وعشاء.';
+        $halfBoardEn = 'Half board (breakfast & dinner).';
+        $ecoAr = 'إيكولودج مبني بالطريقة السيوية التقليدية (الكرشيف) وسط النخيل.';
+        $ecoEn = 'An eco-lodge built the traditional Siwan way (kershef) among the palm groves.';
+        $springAr = 'فندق بعين مياه ساخنة طبيعية.';
+        $springEn = 'A hotel with a natural hot spring.';
+        $lakeAr = 'على بحيرة سيوة مباشرة.';
+        $lakeEn = 'Right on Siwa Lake.';
+
         return [
-            [
-                'name' => ['ar' => 'نور الواحة', 'en' => 'Nour El Waha'],
-                'slug' => 'nour-el-waha',
-                'stars' => 5,
-                'description' => $hiace($luxuryAr."\nمتاح رأس السنة.", $luxuryEn."\nAvailable over New Year."),
-                ...$this->prices(6000, 7600, [['2026-10-01', '2027-02-20', 6000, 7600]]),
-                'gallery' => $this->gallery('nour-el-waha'),
-            ],
             [
                 'name' => ['ar' => 'دريم لودج', 'en' => 'Dream Lodge'],
                 'slug' => 'dream-lodge',
                 'description' => $hiace(
-                    "موقع استراتيجي قريب من وسط البلد ومن جبل الموتى - أحد أهم المزارات السياحية في سيوة.\nحديقة مليئة بالورد والألوان والرسومات.\nحمام سباحة - مطعم - أنشطة ترفيهية مسائية.\nواي فاي طوال الوقت - غرف مكيفة بحمام داخلي.\nالإقامة فطار وعشاء.",
-                    "Great location close to the town centre and the Mountain of the Dead, one of Siwa's top sights.\nA garden full of flowers, colours and murals.\nSwimming pool, restaurant and evening entertainment.\nWi-Fi throughout, air-conditioned rooms with en-suite bathrooms.\nHalf board (breakfast & dinner).",
+                    "موقع استراتيجي قريب من وسط البلد ومن جبل الموتى - أحد أهم المزارات السياحية في سيوة.\nحديقة مليئة بالورد والألوان والرسومات.\nحمام سباحة - مطعم - أنشطة ترفيهية مسائية.\nواي فاي طوال الوقت - غرف مكيفة بحمام داخلي.\n".$halfBoardAr,
+                    "Great location close to the town centre and the Mountain of the Dead, one of Siwa's top sights.\nA garden full of flowers, colours and murals.\nSwimming pool, restaurant and evening entertainment.\nWi-Fi throughout, air-conditioned rooms with en-suite bathrooms.\n".$halfBoardEn,
                 ),
-                ...$this->prices(6000, 7600, [
-                    ['2026-10-01', '2026-12-24', 6000, 7600],
-                    ['2026-12-25', '2027-01-02', 6000, 7600],
-                ]),
+                ...$this->prices(6000, 7600),
                 'gallery' => $this->gallery('dream-lodge'),
+            ],
+            [
+                'name' => ['ar' => 'نور الواحة', 'en' => 'Nour El Waha'],
+                'slug' => 'nour-el-waha',
+                'stars' => 5,
+                'description' => $hiace($luxuryAr, $luxuryEn),
+                ...$this->prices(6000, 7600),
+                'gallery' => $this->gallery('nour-el-waha'),
+            ],
+            [
+                'name' => ['ar' => 'أولى سيوة', 'en' => 'Ola Siwa'],
+                'slug' => 'ola-siwa',
+                'description' => $hiace($halfBoardAr, $halfBoardEn),
+                ...$this->prices(5500, 6800),
+                'gallery' => $this->gallery('ola-siwa'),
             ],
             [
                 'name' => ['ar' => 'أغبنشال', 'en' => 'Agbenshal'],
                 'slug' => 'agbenshal',
-                'description' => $hiace('الإقامة فطار وعشاء. متاح الكريسماس ورأس السنة.', 'Half board (breakfast & dinner). Available over Christmas & New Year.'),
-                ...$this->prices(4900, 6500, [
-                    ['2026-10-01', '2026-12-24', 4900, 6500],
-                    ['2026-12-25', '2027-01-02', 5500, 6800],
-                    ['2027-01-03', '2027-01-22', 4900, 6500],
-                    ['2027-01-23', '2027-02-07', 5500, 7000],
-                ]),
+                'description' => $hiace($ecoAr."\n".$halfBoardAr, $ecoEn."\n".$halfBoardEn),
+                ...$this->prices(5000, 6700, christmas: [5500, 6800]),
                 'gallery' => $this->gallery('agbenshal'),
+            ],
+            [
+                'name' => ['ar' => 'البابنشال إيكولودج', 'en' => 'Al Babenshal Eco Lodge'],
+                'slug' => 'al-babenshal',
+                'description' => $hiace($ecoAr."\n".$halfBoardAr, $ecoEn."\n".$halfBoardEn),
+                ...$this->prices(7000, 8700),
+                'gallery' => $this->gallery('al-babenshal'),
+            ],
+            [
+                'name' => ['ar' => 'كنوز شالي إيكولودج', 'en' => 'Kenoz Shali Ecolodge'],
+                'slug' => 'kenoz-shali',
+                'description' => $hiace($ecoAr."\n".$halfBoardAr, $ecoEn."\n".$halfBoardEn),
+                ...$this->prices(7000, 8700),
+                'gallery' => $this->gallery('kenoz-shali'),
+            ],
+            [
+                'name' => ['ar' => 'غاليت إيكولودج', 'en' => 'Ghaliet Ecolodge'],
+                'slug' => 'ghaliet-ecolodge',
+                'description' => $hiace($ecoAr."\n".$halfBoardAr, $ecoEn."\n".$halfBoardEn),
+                ...$this->prices(8000, 9800),
+                'gallery' => $this->gallery('ghaliet-ecolodge'),
+            ],
+            [
+                'name' => ['ar' => 'ميدور', 'en' => 'Medur'],
+                'slug' => 'medur',
+                'stars' => 5,
+                'description' => $hiace(
+                    "فندق 5 نجوم - حمام سباحة خارجي - عين مياه ساخنة.\n".$halfBoardAr,
+                    "5-star hotel with an outdoor pool and a hot spring.\n".$halfBoardEn,
+                ),
+                ...$this->prices(7500, 11200),
+                'gallery' => $this->gallery('medur'),
+            ],
+            [
+                'name' => ['ar' => 'أدرار تازيري', 'en' => 'Adrar Taziry'],
+                'slug' => 'adrar-taziry',
+                'description' => $hiace($springAr."\n".$halfBoardAr, $springEn."\n".$halfBoardEn),
+                ...$this->prices(5600, 7000, christmas: [6500, 8000]),
+                'gallery' => $this->gallery('adrar-taziry'),
             ],
             [
                 'name' => ['ar' => 'وزيدي ريزورت', 'en' => 'Wazidi Resort'],
                 'slug' => 'wazidi-resort',
                 'stars' => 5,
-                'description' => $hiace($luxuryAr."\nغير متاح رأس السنة.", $luxuryEn."\nNot available over New Year."),
-                ...$this->prices(7700, 9700, [['2026-10-01', '2026-12-29', 7700, 9700]]),
+                'description' => $hiace($lakeAr."\n".$luxuryAr, $lakeEn."\n".$luxuryEn),
+                ...$this->prices(8500, 11500),
                 'gallery' => $this->gallery('wazidi-resort'),
-            ],
-            [
-                'name' => ['ar' => 'كنوز شالي إيكولودج', 'en' => 'Kenoz Shali Ecolodge'],
-                'slug' => 'kenoz-shali',
-                'description' => $hiace('الإقامة فطار وعشاء. متاح الكريسماس ورأس السنة.', 'Half board (breakfast & dinner). Available over Christmas & New Year.'),
-                ...$this->prices(6600, 8400, [
-                    ['2026-10-01', '2026-12-24', 6600, 8400],
-                    ['2026-12-25', '2027-10-01', 7000, 8700],
-                ]),
-                'gallery' => $this->gallery('kenoz-shali'),
-            ],
-            [
-                'name' => ['ar' => 'البابنشال إيكولودج', 'en' => 'Al Babenshal Eco Lodge'],
-                'slug' => 'al-babenshal',
-                'description' => $hiace('الإقامة فطار وعشاء. غير متاح الكريسماس ورأس السنة.', 'Half board (breakfast & dinner). Not available over Christmas & New Year.'),
-                ...$this->prices(6600, 8400, [
-                    ['2026-10-01', '2026-12-24', 6600, 8400],
-                    ['2026-12-25', '2027-01-02', null, null, false],
-                    ['2027-01-03', '2027-10-01', 7000, 8700],
-                ]),
-                'gallery' => $this->gallery('al-babenshal'),
             ],
             [
                 'name' => ['ar' => 'بريزي آيلاند', 'en' => 'Breezy Island'],
                 'slug' => 'breezy-island',
-                'description' => $hiace('الإقامة فطار وعشاء. رحلة الكريسماس (25 ديسمبر) بالهاي إس فقط - دبل فقط.', 'Half board (breakfast & dinner). Christmas trip (25 Dec) by Hi-Ace only — double rooms only.'),
-                ...$this->prices(8500, 11500, [
-                    ['2026-10-01', '2026-12-24', 8500, 11500],
-                    ['2026-12-25', '2027-01-02', 13000, null],
-                    ['2027-01-03', '2027-01-22', 8500, 11500],
-                    ['2027-01-23', '2027-02-10', 9500, 12500],
-                ]),
+                'description' => $hiace($lakeAr."\n".$halfBoardAr, $lakeEn."\n".$halfBoardEn),
+                ...$this->prices(9500, 12500),
                 'gallery' => $this->gallery('breezy-island'),
-            ],
-            [
-                'name' => ['ar' => 'الواحة السعيدة', 'en' => 'Happy Oasis'],
-                'slug' => 'happy-oasis',
-                'description' => $hiace('الإقامة فطار وعشاء. غير متاح رأس السنة والكريسماس.', 'Half board (breakfast & dinner). Not available over Christmas & New Year.'),
-                ...$this->prices(7500, 11500, [
-                    ['2026-10-01', '2026-12-24', 7500, 11500],
-                    ['2026-12-25', '2027-01-02', null, null, false],
-                    ['2027-01-03', '2027-01-22', 7500, 11500],
-                ]),
-                'gallery' => [],
-            ],
-            [
-                'name' => ['ar' => 'سيوة بالاس', 'en' => 'Siwa Palace'],
-                'slug' => 'siwa-palace',
-                'description' => $hiace(
-                    "يقع في طريق فطناس.\nغرف فندقية راقية جدًا - كل الغرف على حمام السباحة ووسط مزارع النخيل.\nحمام سباحة - عين كبريتية - قعدات عربي - فطار متميز.\nالإقامة فطار وعشاء.",
-                    "On the Fatnas road.\nVery elegant hotel rooms, all facing the pool among palm groves.\nSwimming pool, sulphur spring, Arabic-style seating and a great breakfast.\nHalf board (breakfast & dinner).",
-                ),
-                ...$this->prices(6500, 8300, [
-                    ['2026-10-01', '2026-12-24', 6500, 8300],
-                    ['2026-12-25', '2027-01-02', 7000, 9600],
-                    ['2027-01-03', '2027-01-22', 6500, 8300],
-                ]),
-                'gallery' => $this->gallery('siwa-palace'),
             ],
         ];
     }
@@ -284,20 +280,25 @@ class SiwaHotelsSeeder extends Seeder
     }
 
     /**
-     * Base price/single_price plus seasons built from [from, to, price, single, available?] rows.
+     * A hotel's regular double/triple + single price (valid all season). A hotel with a
+     * different Christmas & New Year price gets seasons instead: regular before and after,
+     * [christmas double, christmas single] in between. Seasons must cover every trip date —
+     * once a hotel has seasons, a date outside all of them makes it unbookable.
      */
-    private function prices(float $price, ?float $single, array $seasons): array
+    private function prices(float $price, float $single, ?array $christmas = null): array
     {
+        $season = fn (string $from, string $to, float $p, float $s) => [
+            'from' => $from, 'to' => $to, 'price' => $p, 'single_price' => $s, 'available' => true,
+        ];
+
         return [
             'price' => $price,
             'single_price' => $single,
-            'seasons' => array_map(fn (array $row) => [
-                'from' => $row[0],
-                'to' => $row[1],
-                'price' => $row[2],
-                'single_price' => $row[3],
-                'available' => $row[4] ?? true,
-            ], $seasons),
+            'seasons' => $christmas === null ? null : [
+                $season('2026-10-01', '2026-12-24', $price, $single),
+                $season('2026-12-25', '2027-01-02', $christmas[0], $christmas[1]),
+                $season('2027-01-03', '2027-12-31', $price, $single),
+            ],
         ];
     }
 
